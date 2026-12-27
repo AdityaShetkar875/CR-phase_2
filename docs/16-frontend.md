@@ -39,11 +39,28 @@ These pages show how an analyst would work with the model's review recommendatio
 | Live stream | Sends 50 synthetic transactions through the active model one at a time. If the API is offline, it replays scores recorded from the seed-42 hybrid. |
 | Case queue | Opens a case for each flagged transaction from the stream, batch, or single scoring form. An analyst records a decision and notes and downloads a PDF report. |
 | Review budget | Shows frauds caught, false alerts, and illustrative cost at each review budget using the saved test scores. |
-| Monitoring | Summarizes alerts, QSVM use, fallbacks, failures, and response times for activity in the current browser. |
+| Monitoring | Summarizes alerts, QSVM use, fallbacks, failures, response times, and data drift for activity in the current browser. |
 
 **What-if** on the Scoring page changes a transaction's inputs and re-scores it. These tests do not open cases or count toward monitoring.
 
 Cases and activity stay in browser storage. Cases keep the amount, scores, and decision evidence and leave out V1 through V28. The browser holds up to 500 cases and 1,000 activity events. A deployment would need server storage, sign-in, and access control before several analysts could share a queue.
+
+### Data drift
+
+Monitoring compares the 29 inputs and the calibrated XGBoost score with the ULB validation window. It uses the population stability index (PSI) on validation deciles, the same method as the [offline robustness test](roadmap/M10-robustness-and-scale.md#ulb-drift-and-outages).
+
+- A warning needs a PSI of at least 0.20. Below about 150 transactions the limit is higher, at 30.7 divided by the number of transactions, because small samples vary by chance. The check starts at 30 different transactions.
+- In 400 random samples of 50 ULB test transactions, the plain 0.20 limit warned every time and the adjusted limit warned 1% of the time. The adjusted limit found the V14 shift in every sample.
+- Activity stores the decile of each input, not its value. Transactions scored by another XGBoost model are left out.
+- The page also shows four saved ULB examples. Recall fell to 58.3% in the last third of the test without a drift warning, so drift checks do not replace checking confirmed fraud outcomes.
+
+The reference file holds only decile edges and counts. Recreate it after changing the model:
+
+```bash
+PYTHONPATH=.:ml/src python scripts/export_drift_reference.py datasets/creditcard.csv \
+  artifacts/ulb-2013-kaggle-v3-splits.json artifacts/release-candidate-v0.1.0 \
+  --output frontend/src/content/drift-reference-ulb.json
+```
 
 ### Suggested verdicts and chat
 

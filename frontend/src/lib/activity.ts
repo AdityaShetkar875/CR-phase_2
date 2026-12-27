@@ -1,5 +1,6 @@
 import { score, type ScoreRequest, type ScoreResponse } from "./api";
 import { openCase } from "./cases";
+import { driftBins } from "./drift";
 import { createLocalList, isRecord } from "./local-store";
 
 export type ScoringEvent = {
@@ -10,6 +11,8 @@ export type ScoringEvent = {
   fallback: string | null;
   modelMs: number | null;
   responseMs: number | null;
+  /** Reference decile of each input, for the drift check. The input values are not kept. */
+  bins?: string;
 };
 
 export const maxEvents = 1000;
@@ -21,7 +24,8 @@ const store = createLocalList<ScoringEvent>(
     typeof value.at === "string" &&
     typeof value.recorded === "boolean" &&
     typeof value.route === "string" &&
-    typeof value.review === "boolean",
+    typeof value.review === "boolean" &&
+    (value.bins === undefined || (typeof value.bins === "string" && /^\d+$/.test(value.bins))),
 );
 
 export const useActivity = store.useItems;
@@ -72,6 +76,7 @@ export function recordScore(input: {
     fallback: result.fallback_reason ?? null,
     modelMs: result.stages.reduce((sum, stage) => sum + (stage.latency_ms ?? 0), 0),
     responseMs: input.responseMs ?? null,
+    bins: driftBins(input.transaction, result),
   });
   if (result.decision !== "review") return "";
   try {

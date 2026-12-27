@@ -5,6 +5,7 @@ import useSWR from "swr";
 import { BarChart } from "@/components/charts/charts";
 import { PageIntro } from "@/components/common/page-intro";
 import { KpiStrip } from "@/components/dashboard/primitives";
+import { DriftMonitor } from "@/components/monitoring/drift";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,7 +29,8 @@ export default function MonitoringPage() {
   const api = useSWR("monitor-api", checkApi, { refreshInterval: 30_000, shouldRetryOnError: false });
   const [choice, setChoice] = useState<"live" | "recorded">();
   const source = choice ?? (events.some((event) => !event.recorded) || !events.length ? "live" : "recorded");
-  const summary = summarizeActivity(events.filter((event) => event.recorded === (source === "recorded")));
+  const current = events.filter((event) => event.recorded === (source === "recorded"));
+  const summary = summarizeActivity(current);
   const reference = benchmarks.ulb.curves;
   const referenceRun = reference?.runs.find((run) => run.seed === 42);
 
@@ -37,7 +39,7 @@ export default function MonitoringPage() {
       <PageIntro
         eyebrow="10 · Analyst desk"
         title="Monitoring"
-        description="Track alert volume, QSVM usage, fallbacks, and response time for transactions scored from this browser."
+        description="Track alert volume, QSVM usage, fallbacks, response time, and data drift for transactions scored from this browser."
       />
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -125,6 +127,7 @@ export default function MonitoringPage() {
           )}
         </>
       )}
+      <DriftMonitor events={current} recorded={source === "recorded"} />
       {agreement.decided > 0 && (
         <Card>
           <CardTitle className="mb-2">Analyst and suggested verdict</CardTitle>

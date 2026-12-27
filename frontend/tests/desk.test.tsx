@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import BudgetPage from "@/app/(app)/budget/page";
 import CasesPage from "@/app/(app)/cases/page";
+import MonitoringPage from "@/app/(app)/monitoring/page";
 import StreamPage from "@/app/(app)/stream/page";
 import { EvidenceSourceProvider } from "@/components/common/evidence-source";
 import { Simulator } from "@/components/run/budget-simulator";
@@ -16,6 +17,7 @@ import type { PublishedRun, ScoreResponse } from "@/lib/api";
 import { atBudget, benchmarks, summarizeBenchmark } from "@/lib/benchmarks";
 import { drawReport, printable, reportSections } from "@/lib/case-report";
 import { clearCases, decideCase, readCases } from "@/lib/cases";
+import { activityDrift, driftReference, exampleDrift } from "@/lib/drift";
 
 const entries = recording.entries as { transaction: Record<string, number>; result: ScoreResponse }[];
 const flagged = entries.filter(({ result }) => result.decision === "review");
@@ -159,5 +161,53 @@ describe("monitoring", () => {
     });
     expect(percentile([4, 1, 3, 2], 0.5)).toBe(2);
     expect(percentile([], 0.5)).toBeNull();
+  });
+});
+
+describe("drift", () => {
+  /** Random activity where every input follows the validation data, or V14 sits in its top decile. */
+  function sample(rows: number, shiftV14 = false) {
+    let seed = 7;
+    const digit = () => Math.floor(((seed = (seed * 16807) % 2147483647) / 2147483647) * 10);
+    const v14 = Object.keys(driftReference.inputs).indexOf("V14");
+    return Array.from({ length: rows }, () => ({
+      at: "", recorded: false, route: "classical_only" as const, review: false, fallback: null, modelMs: null, responseMs: null,
+      bins: Array.from({ length: 30 }, (_, i) => (shiftV14 && i === v14 ? 9 : digit())).join(""),
+    }));
+  }
+
+  it("matches the offline robustness report", () => {
+    const largest = [0, 1, 2].map((index) => exampleDrift(index).scores.filter(({ name }) => name !== "XGBoost score")[0].psi.toFixed(4));
+    expect(largest).toEqual(["0.0105", "0.0519", "0.0838"]);
+    const shifted = exampleDrift(3);
+    expect(shifted.scores[0]).toMatchObject({ name: "V14", drifted: true });
+    expect(shifted.scores[0].psi).toBeCloseTo(3.284, 3);
+  });
+
+  it("does not warn on small ordinary samples and finds a real shift", () => {
+    expect(activityDrift(sample(50)).scores[0].psi).toBeGreaterThan(0.2);
+    expect(activityDrift(sample(50)).drifted).toEqual([]);
+    expect(activityDrift(sample(50, true)).drifted.map(({ name }) => name)).toEqual(["V14"]);
+  });
+
+  it("stores deciles only, counts repeats once, and skips other models", () => {
+    for (const entry of [...entries, ...entries]) recordScore({ ...entry, origin: "Test", recorded: true });
+    expect(activityDrift(readActivity()).rows).toBe(50);
+    expect(readActivity()[0].bins).toMatch(/^\d{30}$/);
+    expect(JSON.stringify(readActivity())).not.toContain(String(entries[0].transaction.V14));
+    const { transaction, result } = entries[0];
+    recordScore({ transaction, result: { ...result, classical: { ...result.classical!, model_id: "other" } }, origin: "Test" });
+    expect(readActivity().at(-1)?.bins).toBeUndefined();
+  });
+
+  it("asks for more data, then shows the saved examples", () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+    render(<SWRConfig value={{ provider: () => new Map() }}><MonitoringPage /></SWRConfig>);
+    expect(screen.getByText(/0 of 30 different transactions/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Compare"), { target: { value: "3" } });
+    expect(screen.getByText("Drift warning")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Compare"), { target: { value: "2" } });
+    expect(screen.getByText("No drift warning")).toBeTruthy();
+    expect(screen.getByText(/Recall fell without a drift warning/)).toBeTruthy();
   });
 });
