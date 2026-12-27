@@ -42,7 +42,7 @@ export function DriftMonitor({ events, recorded }: { events: ScoringEvent[]; rec
         </p>
       ) : (
         <>
-          <p className="mt-0 text-sm" role="status">
+          <p className="mt-0 mb-3 text-sm" role="status">
             {changed
               ? `${changed} of ${drift.scores.length} checks changed more than expected across ${count.format(drift.rows)} transactions. Find out why before trusting new scores.`
               : `None of the ${drift.scores.length} checks changed more than expected across ${count.format(drift.rows)} transactions.`}

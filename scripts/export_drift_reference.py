@@ -11,7 +11,6 @@ import numpy as np
 from needlecast_ml.cascade.report import CascadeReport
 from needlecast_ml.data.manifest import load_frozen_ulb
 from needlecast_ml.features.experiment import FEATURE_NAMES
-from needlecast_ml.robustness.experiment import load_snapshot
 from needlecast_ml.robustness.shift import (
     PSI_ALERT,
     population_stability,
@@ -34,6 +33,9 @@ def bin_counts(reference: np.ndarray, populations: list[np.ndarray]) -> dict:
 
 
 def export(csv_path: Path, manifest: Path, bundle_dir: Path) -> dict:
+    # This needs XGBoost, which the light test environment leaves out.
+    from needlecast_ml.robustness.experiment import load_snapshot
+
     robustness = json.loads((bundle_dir / "m10-ulb-robustness-v1.json").read_text())
     dataset, split, _ = load_frozen_ulb(csv_path, manifest)
     cascade = bundle_dir / "m07-ulb-cascade-v1" / "report.json"
