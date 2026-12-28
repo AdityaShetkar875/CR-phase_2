@@ -2,22 +2,26 @@
 
 import { NeedlecastMark } from "@/components/brand/mark";
 import { Badge } from "@/components/ui/badge";
+import { ContactlessIcon, PaymentChip } from "@/components/brand/payment-chip";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/utils";
 import {
   ROUTE_LABELS,
+  scoreText,
   type DecisionCode,
   type RouteCode,
 } from "@/content/landing-scenarios";
-import { inr, percent } from "@/lib/format";
+import { amount as amountFormat, percent } from "@/lib/format";
 
 export interface TransactionCardProps {
   title: string;
-  cardLast4: string;
-  cardholder?: string;
-  amountInr?: number | null;
-  merchantCategory?: string;
-  timestamp?: string;
+  /** Which payment or request this is. */
+  reference: string;
+  note?: string;
+  amount?: number;
+  detail?: string;
+  /** Where the scores come from. */
+  source: string;
   classicalScore: number;
   bandStatus: string;
   quantumScore: number | null;
@@ -25,8 +29,6 @@ export interface TransactionCardProps {
   decision: DecisionCode;
   route: RouteCode;
   fallbackReason?: string | null;
-  illustrative?: boolean;
-  bundleId?: string;
   tone?: "clear" | "borderline" | "high" | "fallback" | "boundary";
   onRunLive?: () => void;
   liveBusy?: boolean;
@@ -36,44 +38,20 @@ export interface TransactionCardProps {
 }
 
 const surfaceGradients: Record<NonNullable<TransactionCardProps["tone"]>, string> = {
-  clear:
-    "bg-[linear-gradient(135deg,#05060a_0%,#0b0d14_55%,#141926_100%)] border-white/20",
-  borderline:
-    "bg-[linear-gradient(135deg,#05060a_0%,#0b1538_52%,#1745f0_100%)] border-[#6b8eff]/60",
-  high:
-    "bg-[linear-gradient(135deg,#12090b_0%,#241014_56%,#39171e_100%)] border-[#f06a6a]/45",
-  fallback:
-    "bg-[linear-gradient(135deg,#141007_0%,#241b0a_54%,#38290e_100%)] border-[#eab308]/45",
-  boundary:
-    "bg-[linear-gradient(135deg,#070e1c_0%,#0e1d44_54%,#183685_100%)] border-[#6b8eff]/50",
+  clear: "bg-[linear-gradient(135deg,#3420a0_0%,#4a30bd_50%,#6540cf_100%)]",
+  borderline: "bg-[linear-gradient(135deg,#3f22b8_0%,#7435d6_52%,#ab38bd_100%)]",
+  high: "bg-[linear-gradient(135deg,#43157f_0%,#7a2199_52%,#a82a86_100%)]",
+  fallback: "bg-[linear-gradient(135deg,#352a66_0%,#4d3f86_54%,#66569f_100%)]",
+  boundary: "bg-[linear-gradient(135deg,#2a2aa6_0%,#4a38c9_54%,#7a3fd0_100%)]",
 };
-
-function CardChipSvg() {
-  return (
-    <svg viewBox="0 0 38 28" className="h-6 w-8 sm:h-7 sm:w-9" fill="none" aria-hidden="true">
-      <rect x="0.75" y="0.75" width="36.5" height="26.5" rx="4.25" fill="rgba(226, 240, 238, 0.14)" stroke="rgba(226, 240, 238, 0.45)" strokeWidth="1.2" />
-      <path d="M12 1v26M26 1v26M1 9.5h11M1 18.5h11M26 9.5h11M26 18.5h11M12 14h14" stroke="rgba(226, 240, 238, 0.35)" strokeWidth="1" />
-    </svg>
-  );
-}
-
-function ContactlessSvg() {
-  return (
-    <svg viewBox="0 0 20 20" className="h-4 w-4 text-white/65" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-      <path d="M5.5 13.5a5 5 0 0 0 0-7" />
-      <path d="M8.5 15.2a8 8 0 0 0 0-10.4" />
-      <path d="M11.5 16.8a11 11 0 0 0 0-13.6" />
-    </svg>
-  );
-}
 
 export function TransactionCard({
   title,
-  cardLast4,
-  cardholder = "SYNTHETIC CARDHOLDER",
-  amountInr,
-  merchantCategory = "Simulated transaction",
-  timestamp = "Live trace",
+  reference,
+  note,
+  amount,
+  detail,
+  source,
   classicalScore,
   bandStatus,
   quantumScore,
@@ -81,8 +59,6 @@ export function TransactionCard({
   decision,
   route,
   fallbackReason,
-  illustrative = true,
-  bundleId,
   tone = "borderline",
   onRunLive,
   liveBusy = false,
@@ -97,7 +73,7 @@ export function TransactionCard({
   return (
     <article
       className={cn(
-        "overflow-hidden rounded-[var(--nc-radius-card)] border text-[#eef5f6] shadow-[var(--nc-shadow-lg)] select-none",
+        "overflow-hidden rounded-[var(--nc-radius-card)] text-[#ffffff] shadow-[var(--nc-shadow-lg)] select-none",
         surfaceGradients[tone],
         className,
       )}
@@ -109,119 +85,98 @@ export function TransactionCard({
           compact ? "min-h-[170px]" : "aspect-[3.37/2.125]",
         )}
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-25"
-          style={{
-            backgroundImage:
-              "radial-gradient(rgba(255,255,255,0.22) 0.75px, transparent 0.75px)",
-            backgroundSize: "6px 6px",
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-white/10 blur-2xl"
-        />
+        <svg viewBox="0 0 400 250" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" fill="none" aria-hidden="true">
+          <path d="M0 150C90 105 160 120 230 175S340 235 400 215V250H0Z" fill="#24106f" fillOpacity="0.32" />
+          <path d="M0 178C95 128 165 145 235 195S340 245 400 232" stroke="#e3c8ff" strokeOpacity="0.4" strokeWidth="1.5" />
+        </svg>
 
         {/* Top row: chip + contactless | Needlecast mark */}
         <div className="relative flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <CardChipSvg />
-            <ContactlessSvg />
-            <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-white/70">
+            <PaymentChip className="w-6" />
+            <ContactlessIcon className="h-5 w-5" />
+            <span className="font-sans text-[13px] font-medium text-white">
               {title}
             </span>
           </div>
-          <div className="flex items-center gap-1.5 text-[#8ca8ff]">
-            <NeedlecastMark className="h-5 w-5" />
-            <span className="font-mono text-[11px] font-semibold tracking-wider text-white/90">
-              NC
-            </span>
+          <div className="flex items-center gap-1.5">
+            <NeedlecastMark className="h-7 w-7" />
           </div>
         </div>
 
-        {/* Middle: masked PAN + amount */}
+        {/* Middle: reference + amount */}
         <div className="relative my-2 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <div className="font-mono text-[13px] sm:text-[15px] tracking-[0.18em] text-white/95 tabular-nums">
-              •••• •••• •••• {cardLast4}
+            <div className="font-mono text-[14px] sm:text-[15px] tracking-[0.04em] text-white/95 tabular-nums">
+              {reference}
             </div>
-            <div className="mt-1 font-mono text-[10px] tracking-[0.12em] uppercase text-white/60">
-              {cardholder}
-            </div>
+            {note && <div className="mt-1 font-sans text-[12.5px] text-white/90">{note}</div>}
           </div>
-          {amountInr != null && (
+          {amount !== undefined && (
             <div className="text-right">
               <div className="font-mono text-lg sm:text-xl font-semibold tracking-tight text-white tabular-nums">
-                {inr.format(amountInr)}
+                {amountFormat.format(amount)}
               </div>
-              <div className="text-[11px] text-white/65">{merchantCategory}</div>
+              <div className="text-[11px] text-white/85">Amount</div>
             </div>
           )}
         </div>
 
-        {/* Bottom face line: timestamp + illustrative / bundle disclosure */}
-        <div className="relative flex flex-wrap items-center justify-between gap-2 border-t border-white/12 pt-2 font-mono text-[10px] text-white/70">
-          <span>{timestamp}</span>
-          <span>
-            {bundleId
-              ? `Live bundle · ${bundleId}`
-              : illustrative
-                ? "Illustrative transaction, not measured"
-                : "Synthetic payload"}
-          </span>
+        {/* Bottom face line: score detail + source */}
+        <div className="relative flex flex-wrap items-center justify-between gap-2 border-t border-white/12 pt-2 font-mono text-[11px] text-white/85">
+          <span>{detail}</span>
+          <span>{source}</span>
         </div>
       </div>
 
       {/* Compact route & scoring strip */}
-      <div className="border-t border-white/14 bg-[#05060a]/94 px-4 py-3 text-xs text-[#ffffff]">
+      <div className="bg-[#0a1016] px-4 py-3 text-xs text-[#ffffff]">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge tone={routeTone} className="border-white/20 bg-white/8 text-[10px]">
+            <Badge tone={routeTone} className="!border-white/35 !text-white text-[11px]">
               <span>{ROUTE_LABELS[route]}</span>
-              <span className="text-white/55">· {route}</span>
+              <span className="text-white/85">· {route}</span>
             </Badge>
           </div>
-          <Badge tone={decisionTone} className="text-[10px]">
+          <Badge tone={decisionTone} className={cn("text-[11px]", decision === "review" ? "!border-white !bg-white !text-[#0a1016]" : "!border-white/35 !text-white")}>
             {decision === "review" ? "Review" : "Clear"}
           </Badge>
         </div>
 
         <dl className="mt-2.5 grid grid-cols-3 gap-2 font-mono text-[11px] tabular-nums">
           <div>
-            <dt className="text-[10px] uppercase tracking-[0.08em] text-white/55">Classical</dt>
-            <dd className="mt-0.5 font-semibold text-white">{percent.format(classicalScore)}</dd>
+            <dt className="font-sans text-[12px] text-white/85">Classical</dt>
+            <dd className="mt-0.5 font-semibold text-white">{scoreText(classicalScore)}</dd>
           </div>
           <div>
-            <dt className="text-[10px] uppercase tracking-[0.08em] text-white/55">Band check</dt>
+            <dt className="font-sans text-[12px] text-white/85">Band check</dt>
             <dd className="mt-0.5 truncate text-white/85" title={bandStatus}>{bandStatus}</dd>
           </div>
           <div>
-            <dt className="text-[10px] uppercase tracking-[0.08em] text-white/55">Quantum</dt>
-            <dd className="mt-0.5 font-semibold text-[#8ca8ff]">
+            <dt className="font-sans text-[12px] text-white/85">Quantum</dt>
+            <dd className="mt-0.5 font-semibold text-[#d6bcff]">
               {quantumScore != null ? percent.format(quantumScore) : quantumStatus}
             </dd>
           </div>
         </dl>
 
         {fallbackReason && (
-          <p className="mt-2 mb-0 font-mono text-[10.5px] text-[#fcd34d]">
-            Fallback: {fallbackReason} — classical policy applied
+          <p className="mt-2 mb-0 font-mono text-[11.5px] text-[#e3e7eb]">
+            Fallback: {fallbackReason}, so the classical policy applied
           </p>
         )}
 
         {onRunLive && (
           <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5">
             <Button
-              variant="heroLight"
+              variant="light"
               size="sm"
               onClick={onRunLive}
               disabled={liveBusy}
-              className="h-7 px-2.5 text-[11px] font-mono"
             >
               {liveBusy ? "Scoring live…" : "Run this on the live model"}
             </Button>
-            {liveError && <span className="font-mono text-[10px] text-[#f87171]">{liveError}</span>}
+            {liveError && <span className="font-mono text-[11px] text-[#ffb4ae]">{liveError}</span>}
           </div>
         )}
       </div>

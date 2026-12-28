@@ -101,7 +101,7 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
   return (
     <>
       <PageIntro
-        eyebrow="04 · Live & sample scoring"
+        eyebrow={live ? "Live scoring" : "Sample scoring"}
         title="Transaction scoring"
         description={
           live
@@ -170,7 +170,7 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
               <Card>
                 {showDemoCases && (
                   <fieldset className="section-card run-guidance bg-elevated mt-0">
-                    <legend className="nc-eyebrow text-accent px-1">Synthetic demo cases</legend>
+                    <legend className="nc-eyebrow text-accent px-1">Generated demo cases</legend>
                     <p className="muted text-xs mt-1 mb-3">
                       Compare a clear classical exit against a borderline vector that enters the
                       QSVM uncertainty band.
@@ -238,7 +238,7 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
                   )}
 
                   <div className="actions">
-                    <Button variant="primary" ticks type="submit" disabled={busy}>
+                    <Button variant="primary" type="submit" disabled={busy}>
                       Score transaction
                     </Button>
                     {live && !showDemoCases && (

@@ -23,7 +23,7 @@ export function TableScroll({
 }
 
 export function Table({ className, ...props }: ComponentProps<"table">) {
-  return <table className={cn("w-full border-collapse tabular-nums text-[13px]", className)} {...props} />;
+  return <table className={cn("w-full border-collapse tabular-nums text-[14px]", className)} {...props} />;
 }
 
 export function TableHeader({ className, ...props }: ComponentProps<"thead">) {

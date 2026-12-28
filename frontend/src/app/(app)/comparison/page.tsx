@@ -40,7 +40,7 @@ function SamplePage() {
     return (
       <>
         <PageIntro
-          eyebrow="05 · Benchmark"
+          eyebrow="Benchmark"
           title="Model comparison"
           description="Review illustrative benchmark results."
         />
@@ -57,7 +57,7 @@ function SamplePage() {
   return (
     <>
       <PageIntro
-        eyebrow="05 · Benchmark"
+        eyebrow="Benchmark"
         title="Model comparison"
         description="Explore matched classical, quantum, and cascade metrics alongside operating curves and expected review cost."
       />

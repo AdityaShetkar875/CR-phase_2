@@ -4,14 +4,14 @@ import { cn } from "./utils";
 export type BadgeTone = "default" | "accent" | "stub" | "live" | "ok" | "warn" | "danger" | "info";
 
 const toneClasses: Record<BadgeTone, string> = {
-  default: "bg-elevated text-muted border-rule-strong",
-  accent: "bg-wash text-accent border-[var(--nc-wash-border)]",
-  stub: "bg-[var(--nc-stub-bg)] text-[var(--nc-stub-ink)] border-[var(--nc-stub-border)]",
-  live: "bg-[var(--nc-live-bg)] text-[var(--nc-live-ink)] border-[var(--nc-live-border)]",
-  ok: "bg-[var(--nc-ok-bg)] text-ok border-ok/35",
-  warn: "bg-[var(--nc-warn-bg)] text-warn border-warn/35",
-  danger: "bg-[var(--nc-danger-bg)] text-danger border-danger/35",
-  info: "bg-[var(--nc-info-bg)] text-info border-info/35",
+  default: "text-subtle border-rule-strong",
+  accent: "text-ink border-ink/40",
+  stub: "text-muted border-dashed border-muted",
+  live: "text-ink border-ink/40",
+  ok: "text-ink border-ink/40",
+  warn: "text-muted border-dashed border-ink/60",
+  danger: "bg-ink text-canvas border-ink",
+  info: "text-subtle border-rule-strong",
 };
 
 export function Badge({
@@ -22,7 +22,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-xs border px-2 py-0.5 font-mono text-[11px] font-medium tracking-[0.06em] uppercase whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] tracking-[0.04em] uppercase whitespace-nowrap",
         toneClasses[tone],
         className,
       )}
@@ -53,11 +53,11 @@ export function ModelBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-xs border border-rule-strong bg-elevated px-2 py-0.5 font-mono text-[11px] font-medium tracking-[0.04em] text-ink whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-full border border-rule-strong px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.04em] text-ink whitespace-nowrap",
         className,
       )}
     >
-      <span aria-hidden="true" style={{ color: cfg.colorVar }} className="text-[10px] leading-none">
+      <span aria-hidden="true" style={{ color: cfg.colorVar }} className="text-[11px] leading-none">
         {cfg.symbol}
       </span>
       <span>{label ?? cfg.label}</span>

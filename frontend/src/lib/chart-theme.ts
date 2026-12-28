@@ -7,32 +7,36 @@ export type ChartPalette = {
   splitLine: string;
   tooltipBg: string;
   tooltipBorder: string;
+  /** Classical, quantum, hybrid neural network, cascade */
   series: [string, string, string, string];
+  risk: string;
   heatmap: [string, string, string];
 };
 
 export function getChartPalette(theme: ThemeMode): ChartPalette {
   if (theme === "light") {
     return {
-      text: "#1b1c20",
-      muted: "#5a5b65",
-      axisLine: "#dcdce2",
-      splitLine: "#e8e8ec",
+      text: "#0a1016",
+      muted: "#5b6772",
+      axisLine: "#cfd5db",
+      splitLine: "#e6e9ec",
       tooltipBg: "#ffffff",
-      tooltipBorder: "#dcdce2",
-      series: ["#1745f0", "#1f7a50", "#6d28d9", "#8f6106"],
-      heatmap: ["#eef2fd", "#6489fb", "#0d2b9c"],
+      tooltipBorder: "#cfd5db",
+      series: ["#257de0", "#00b894", "#6a4ce2", "#f47230"],
+      risk: "#ec4647",
+      heatmap: ["#eff6ff", "#60a5fa", "#172e7a"],
     };
   }
   return {
-    text: "#ffffff",
-    muted: "#a4a7b5",
-    axisLine: "#2d303d",
-    splitLine: "#1e2029",
-    tooltipBg: "#0b0c0e",
-    tooltipBorder: "#2d303d",
-    series: ["#6b8eff", "#4cc38a", "#a78bfa", "#eab308"],
-    heatmap: ["#0b0c0e", "#1745f0", "#9bb4ff"],
+    text: "#f3f5f7",
+    muted: "#b4bdc6",
+    axisLine: "#36434e",
+    splitLine: "#212c35",
+    tooltipBg: "#18222a",
+    tooltipBorder: "#36434e",
+    series: ["#338ced", "#00a888", "#9887ef", "#e76624"],
+    risk: "#eb6263",
+    heatmap: ["#10203a", "#2f6fe0", "#e3efff"],
   };
 }
 
@@ -45,7 +49,7 @@ export function buildChartThemeOption(theme: ThemeMode) {
     color: p.series,
     textStyle: {
       color: p.text,
-      fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, sans-serif",
+      fontFamily: "GeistSans, ui-sans-serif, system-ui, -apple-system, sans-serif",
     },
     tooltip: {
       backgroundColor: p.tooltipBg,

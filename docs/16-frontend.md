@@ -26,7 +26,7 @@ Browser calls use the same-origin Next.js rewrite via `BACKEND_URL` (`/api/*`). 
 - **UI primitives (`src/components/ui/` & `src/components/dashboard/`)**: Token-themed `Button`, `Badge`, `ModelBadge` (pairing geometric shapes with color), `Card`, `Tabs`, `Table` / `TableScroll`, `Skeleton`, `Sheet`, `Tooltip`, form controls, plus `KpiStrip`, `PipelineFlow`, `SplitTimeline`, `ConfusionGrid`, and `MeterBar` powering the grouped workspace shell and split scoring workbench.
 - **Brand components (`src/components/brand/`)**: Original Needlecast SVG mark (`mark.tsx`), synthetic payment-card trace view (`transaction-card.tsx`), and 3D perspective `CardSwap` hero stack (`card-swap.tsx`) with `Pause/Play`, keyboard promotion, and `prefers-reduced-motion` static stack fallback.
 - **Charts**: ECharts renders through a client-only wrapper (`src/components/charts/charts.tsx`) themed dynamically from `src/lib/chart-theme.ts`. Each chart includes an accessible data table and retains the `UnavailableChart` fallback when chart packages are absent.
-- **Placeholder data notice**: Sample demo mode displays a persistent **Placeholder data** banner across all dashboard views.
+- **Placeholder data notice**: Pages show published results by default. Sample demo mode is offered only when no run is published, and displays a persistent **Placeholder data** banner across all dashboard views.
 
 See [the UI design guide](ui/DESIGN.md), [reference analysis](ui/REFERENCE_ANALYSIS.md), [developer guide](21-developer-guide.md), and [placeholder data policy](stub-data-policy.md).
 
@@ -36,9 +36,9 @@ These pages show how an analyst would work with the model's review recommendatio
 
 | Page | What it does |
 | --- | --- |
-| Live stream | Sends 50 synthetic transactions through the active model one at a time. If the API is offline, it replays scores recorded from the seed-42 hybrid. |
+| Live stream | Sends 50 synthetic transactions, or up to the first 100 rows of an uploaded CSV, through the active model one at a time. A CSV needs the API and the columns V1–V28 and Amount. If the API is offline, it replays scores recorded from the seed-42 hybrid. |
 | Case queue | Opens a case for each flagged transaction from the stream, batch, or single scoring form. An analyst records a decision and notes and downloads a PDF report. |
-| Review budget | Shows frauds caught, false alerts, and illustrative cost at each review budget using the saved test scores. |
+| Review budget | Shows frauds caught, false alerts, and estimated cost at each review budget using the saved test scores. |
 | Monitoring | Summarizes alerts, QSVM use, fallbacks, failures, response times, and data drift for activity in the current browser. |
 
 **What-if** on the Scoring page changes a transaction's inputs and re-scores it. These tests do not open cases or count toward monitoring.
@@ -83,6 +83,13 @@ PYTHONPATH=.:ml/src python scripts/export_review_curves.py ulb datasets/creditca
   --output frontend/src/content/review-curves-ulb.json
 python scripts/record_demo_stream.py synthetic.csv \
   --output frontend/src/content/stream-recording.json
+```
+
+The landing page cards and drawings read `landing-evidence.json`. It holds five real payments from the held-out ULB test with their scores, reasons, and actual outcomes, including one false alert and one missed fraud. It does not hold their V1-V28 values. With the API running, refresh it last, because it also reads the files above:
+
+```bash
+PYTHONPATH=.:ml/src python scripts/export_landing_evidence.py datasets/creditcard.csv \
+  artifacts/ulb-2013-kaggle-v3-splits.json artifacts/release-candidate-v0.1.0
 ```
 
 ### Add IEEE-CIS results

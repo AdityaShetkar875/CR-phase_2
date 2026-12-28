@@ -42,7 +42,7 @@ export function TabsList({
       role="tablist"
       aria-label={label}
       className={cn(
-        "inline-flex flex-wrap gap-1 border border-rule bg-surface p-1 rounded-xs",
+        "inline-flex flex-wrap gap-1 rounded-lg border border-rule-strong bg-elevated p-1",
         className,
       )}
     >
@@ -72,10 +72,10 @@ export function TabsTrigger({
       aria-controls={`${ctx.baseId}-panel-${value}`}
       onClick={() => ctx.onChange(value)}
       className={cn(
-        "px-3 py-1.5 font-mono text-xs uppercase tracking-[0.08em] rounded-xs transition-colors",
+        "rounded-md px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.08em] transition-colors duration-300",
         selected
-          ? "bg-wash text-accent border border-[var(--nc-wash-border)] font-semibold"
-          : "text-muted hover:text-ink hover:bg-elevated border border-transparent",
+          ? "bg-ink text-canvas"
+          : "text-subtle hover:text-ink",
         className,
       )}
     >

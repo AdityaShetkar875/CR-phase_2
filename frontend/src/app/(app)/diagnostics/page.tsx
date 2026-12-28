@@ -55,7 +55,7 @@ function Circuits() {
         </div>
         <div className="grid-cards mt-4">
           {circuits.map((c) => (
-            <div key={c.name} className="border border-rule bg-elevated p-3">
+            <div key={c.name} className="border border-rule bg-elevated p-3 rounded-xs">
               <div className="font-mono text-xs text-muted mb-2">{c.name}</div>
               <object
                 type="image/svg+xml"
@@ -107,6 +107,7 @@ function Kernel() {
         </div>
         <div className="lg:col-span-5 space-y-4">
           <BarChart
+            tone="quantum"
             title="Kernel concentration"
             description="Illustrative spread of similarity scores between different transactions, by qubit count. A smaller variance means the scores are closer together."
             data={data.data.concentration}
@@ -132,6 +133,7 @@ function Hqnn() {
   if (!data) return <ResourceState loading={isLoading} error={error} empty />;
   return (
     <BarChart
+      tone="quantum"
       title="Gradient variance"
       description="Sample variance by trainable circuit layer."
       data={data.data.gradient_variance}
@@ -144,6 +146,7 @@ function Noise() {
   if (!data) return <ResourceState loading={isLoading} error={error} empty />;
   return (
     <BarChart
+      tone="quantum"
       title="Recall by shot count"
       description={`Illustrative ideal recall is ${percent.format(data.data.ideal_recall)}.`}
       data={data.data.shot_recall}
@@ -158,7 +161,7 @@ export default function DiagnosticsPage() {
   return (
     <>
       <PageIntro
-        eyebrow="06 · Quantum diagnostics"
+        eyebrow="Quantum diagnostics"
         title="Diagnostics"
         description="Inspect simulator measurements for feature-map depth, kernel concentration, HQNN gradients, and finite-shot noise."
       />
@@ -166,7 +169,7 @@ export default function DiagnosticsPage() {
         <legend className="nc-eyebrow text-muted px-1">Diagnostic view</legend>
         {topics.map((item) => (
           <label
-            className="inline-flex flex-row items-center gap-2 border border-rule bg-elevated px-3 py-1.5 text-xs font-mono cursor-pointer hover:border-rule-strong has-[:checked]:border-accent has-[:checked]:bg-wash has-[:checked]:text-accent"
+            className="nc-option"
             key={item}
           >
             <input

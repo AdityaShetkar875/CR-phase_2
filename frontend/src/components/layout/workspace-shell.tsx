@@ -1,26 +1,20 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   EvidenceSourceControls,
   EvidenceSourceProvider,
   useEvidenceSource,
 } from "@/components/common/evidence-source";
-import {
-  DashboardTopbar,
-  dashboardSections,
-  MobileNavDrawer,
-  Navigation,
-  useSidebarState,
-} from "@/components/layout/navigation";
+import { CommandPalette } from "@/components/layout/command-palette";
+import { DashboardTopbar, dashboardSections, MobileNavDrawer, Rail } from "@/components/layout/navigation";
 import { IeeeBenchmark } from "@/components/run/ieee-benchmark";
-import { cn } from "@/components/ui/utils";
 
 function WorkspaceChrome({ children }: { children: ReactNode }) {
   const { dataset, mode, runId, activeRun } = useEvidenceSource();
-  const { collapsed, setCollapsed, mobileOpen, setMobileOpen } = useSidebarState();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [searching, setSearching] = useState(false);
   const path = usePathname();
   const scoring = path === "/scoring";
   const desk = dashboardSections.some((item) => item.href === path && item.group === "Analyst desk");
@@ -28,73 +22,48 @@ function WorkspaceChrome({ children }: { children: ReactNode }) {
   const requestedRun = scoring || desk ? "active" : runId;
   const resolvedRunLabel = requestedRun === "active" ? activeRun?.run_id ?? "active" : requestedRun;
 
+  const online = Boolean(activeRun);
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearching((value) => !value);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   return (
-    <div className="min-h-screen flex flex-col bg-canvas text-ink">
+    <div className="relative min-h-screen bg-canvas text-ink">
       <a className="skip" href="#workspace-content">
         Skip to content
       </a>
-
-      <DashboardTopbar
-        mode={desk ? (activeRun ? "live" : "offline") : mode}
-        runId={resolvedRunLabel}
-        collapsed={collapsed}
-        onToggleCollapse={() => setCollapsed((prev) => !prev)}
-        onOpenMobileMenu={() => setMobileOpen(true)}
-      />
-
+      <div aria-hidden="true" className="nc-grid-backdrop pointer-events-none absolute inset-x-0 top-0 h-[420px] lg:left-[76px]" />
+      <Rail online={online} />
       <MobileNavDrawer open={mobileOpen} onClose={() => setMobileOpen(false)} />
+      <CommandPalette open={searching} onClose={() => setSearching(false)} />
 
-      <div className="mx-auto flex w-full max-w-[1440px] flex-1">
-        <aside
-          className={cn(
-            "hidden md:flex shrink-0 flex-col justify-between border-r border-rule bg-surface py-5 transition-[width] duration-200",
-            collapsed ? "w-16 px-2" : "w-64 px-3",
-          )}
-        >
-          <Navigation collapsed={collapsed} />
-          <div className="space-y-3 border-t border-rule pt-4">
-            {!collapsed && (
-              <div className="border border-rule bg-elevated px-3 py-2.5 space-y-1">
-                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-subtle">
-                  Execution backend
-                </div>
-                <div className="font-mono text-[11.5px] text-ink">
-                  XGBoost + QSVM simulator
-                </div>
-                <div className="text-[11px] text-muted">
-                  Chronological ULB benchmark
-                </div>
-              </div>
-            )}
-            <Link
-              href="/"
-              title="Back to landing page"
-              className={cn(
-                "flex items-center gap-2 border border-transparent px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-muted hover:border-rule hover:bg-elevated hover:text-accent no-underline",
-                collapsed && "justify-center px-1",
-              )}
-            >
-              <span>←</span>
-              {!collapsed && <span>Landing page</span>}
-            </Link>
-          </div>
-        </aside>
-
+      <div className="relative lg:pl-[76px]">
+        <DashboardTopbar
+          mode={!desk && mode === "stub" ? "stub" : online ? "live" : "offline"}
+          runId={resolvedRunLabel}
+          onOpenMobileMenu={() => setMobileOpen(true)}
+          onSearch={() => setSearching(true)}
+        />
         <main
           id="workspace-content"
           tabIndex={-1}
-          className="min-w-0 flex-1 px-4 py-5 sm:px-8 sm:py-6 outline-none"
+          className="mx-auto w-full min-w-0 max-w-[1280px] px-4 pb-16 pt-6 outline-none sm:px-8 lg:pt-8"
         >
           {!desk && <EvidenceSourceControls scoring={scoring || !benchmarkPage} />}
-          <div className="space-y-6">
+          <div key={path} className="nc-enter space-y-7">
             {benchmarkPage && dataset === "ieee" ? <IeeeBenchmark /> : children}
           </div>
-          <footer className="mt-10 border-t border-rule pt-4 flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-muted">
-            <div className="flex items-center gap-2">
-              <span>Needlecast</span>
-              <span>v{process.env.NEXT_PUBLIC_APP_VERSION}</span>
-            </div>
-            <span>Research prototype · simulator-first · not a payment-decision system</span>
+          <footer className="mt-16 flex flex-wrap items-center justify-between gap-3 border-t border-rule-strong pt-5 text-[13px] text-subtle">
+            <span>Needlecast v{process.env.NEXT_PUBLIC_APP_VERSION}</span>
+            <span>Research prototype on a quantum simulator. Not a payment-decision system.</span>
           </footer>
         </main>
       </div>

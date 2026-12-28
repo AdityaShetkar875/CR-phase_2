@@ -136,4 +136,8 @@ it("accepts quoted CSV fields and rejects invalid inputs before scoring", () => 
     { line: 2, transaction: { V1: -0.001, Amount: 42.5 } },
   ]);
   expect(() => parseTransactions("V1,Amount\n0,\n", ["V1", "Amount"])).toThrow("Line 2 has an invalid Amount value.");
+  expect(() => parseTransactions("v1,Time\n0,1\n", ["V1", "V2", "Amount"])).toThrow("missing these columns: V2, Amount.");
+  const long = `v1,amount\n${"0,1\n".repeat(150)}`;
+  expect(() => parseTransactions(long, ["V1", "Amount"])).toThrow("Use at most 100 transactions");
+  expect(parseTransactions(long, ["V1", "Amount"], true)).toHaveLength(100);
 });

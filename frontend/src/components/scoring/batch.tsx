@@ -134,7 +134,7 @@ export function BatchReview({ run }: { run: PublishedRun }) {
             />
           </label>
           <div className="actions">
-            <Button variant="primary" ticks disabled={busy || reading} type="submit">
+            <Button variant="primary" disabled={busy || reading} type="submit">
               Score batch
             </Button>
             {showDemoBatch && (
@@ -230,7 +230,7 @@ export function BatchReview({ run }: { run: PublishedRun }) {
                 </div>
                 {flagged.length > 0 && (
                   <Link href="/cases" className="text-xs text-accent underline underline-offset-4">
-                    Open flagged cases in the queue →
+                    Open flagged cases in the queue
                   </Link>
                 )}
               </CardHeader>

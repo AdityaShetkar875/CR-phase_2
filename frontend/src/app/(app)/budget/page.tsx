@@ -14,7 +14,7 @@ export default function BudgetPage() {
   return (
     <>
       <PageIntro
-        eyebrow="09 · Analyst desk"
+        eyebrow="Analyst desk"
         title="Review budget simulator"
         description="Choose how many transactions your team can review. See how many frauds XGBoost and the hybrid would each have caught."
         aside={<DatasetSwitch />}

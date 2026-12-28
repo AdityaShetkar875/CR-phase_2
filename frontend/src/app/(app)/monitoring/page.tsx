@@ -37,7 +37,7 @@ export default function MonitoringPage() {
   return (
     <>
       <PageIntro
-        eyebrow="10 · Analyst desk"
+        eyebrow="Analyst desk"
         title="Monitoring"
         description="Track alert volume, QSVM usage, fallbacks, response time, and data drift for transactions scored from this browser."
       />
@@ -98,7 +98,7 @@ export default function MonitoringPage() {
             ]}
           />
           <div className="grid-cards">
-            <BarChart title="Alert volume" description="Transactions flagged in each group of 10, oldest to newest." data={summary.volume} />
+            <BarChart tone="risk" title="Alert volume" description="Transactions flagged in each group of 10, oldest to newest." data={summary.volume} />
             <BarChart
               title="Decision path"
               description="How each transaction was scored."

@@ -18,6 +18,7 @@ interface WorkspaceContextValue {
   runId: string;
   runInput: string;
   activeRun: PublishedRun | undefined;
+  sampleOffered: boolean;
   setModeChoice: (mode: Mode) => void;
   setRunInput: (value: string) => void;
   submitRun: (event: FormEvent<HTMLFormElement>) => void;
@@ -26,10 +27,11 @@ interface WorkspaceContextValue {
 const Workspace = createContext<WorkspaceContextValue>({
   dataset: "ulb",
   setDataset: () => {},
-  mode: "stub",
+  mode: "live",
   runId: "active",
   runInput: "active",
   activeRun: undefined,
+  sampleOffered: false,
   setModeChoice: () => {},
   setRunInput: () => {},
   submitRun: () => {},
@@ -37,8 +39,10 @@ const Workspace = createContext<WorkspaceContextValue>({
 
 export function EvidenceSourceProvider({ children }: { children: ReactNode }) {
   const [modeChoice, setModeChoice] = useState<Mode>();
-  const { data: activeRun } = useSWR("active-score-run", readActiveRun, { shouldRetryOnError: false });
-  const mode: Mode = modeChoice ?? (activeRun ? "live" : "stub");
+  const { data: activeRun, error: runError } = useSWR("active-score-run", readActiveRun, { shouldRetryOnError: false });
+  const mode: Mode = modeChoice ?? "live";
+  // Sample data is only for developing without a published run. Visitors never see it by default.
+  const sampleOffered = !activeRun && Boolean(runError || modeChoice === "stub");
   const [dataset, setDataset] = useState<DatasetId>("ulb");
   const [runId, setRunId] = useState("active");
   const [runInput, setRunInput] = useState("active");
@@ -50,7 +54,7 @@ export function EvidenceSourceProvider({ children }: { children: ReactNode }) {
 
   return (
     <Workspace.Provider
-      value={{ dataset, setDataset, mode, runId, runInput, activeRun, setModeChoice, setRunInput, submitRun }}
+      value={{ dataset, setDataset, mode, runId, runInput, activeRun, sampleOffered, setModeChoice, setRunInput, submitRun }}
     >
       {children}
     </Workspace.Provider>
@@ -77,63 +81,60 @@ export function DatasetSwitch() {
 }
 
 export function EvidenceSourceControls({ scoring = false }: { scoring?: boolean }) {
-  const { dataset, mode, runId, runInput, activeRun, setModeChoice, setRunInput, submitRun } =
+  const { dataset, mode, runId, runInput, activeRun, sampleOffered, setModeChoice, setRunInput, submitRun } =
     useEvidenceSource();
 
   if (!scoring && dataset === "ieee") {
     return (
-      <div className="mb-5 border border-rule bg-surface px-4 py-3">
+      <div className="mb-8 rounded-2xl border border-rule bg-surface px-5 py-4">
         <DatasetSwitch />
       </div>
     );
   }
 
   return (
-    <div className="mb-5 space-y-2.5">
-      <div className="flex flex-wrap items-end justify-between gap-3 border border-rule bg-surface px-4 py-3">
+    <div className="mb-8 space-y-3">
+      <div className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-rule bg-surface px-5 py-4">
         <div className="flex flex-wrap items-end gap-3">
           {!scoring && <DatasetSwitch />}
-          <label className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">
+          <label className="nc-eyebrow text-subtle">
             Data source
             <select
               value={mode}
               onChange={(event) => setModeChoice(event.target.value === "live" ? "live" : "stub")}
-              className="mt-1 font-sans normal-case tracking-normal text-[13px] font-medium h-[34px] py-1"
+              className="mt-1 font-sans normal-case tracking-normal text-[14px] font-medium h-10"
             >
-              <option value="stub">Sample demo</option>
+              {sampleOffered && <option value="stub">Sample demo</option>}
               <option value="live">Published runs</option>
             </select>
           </label>
           {mode === "live" && !scoring && (
             <form onSubmit={submitRun} className="source-form">
-              <label className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">
+              <label className="nc-eyebrow text-subtle">
                 Published run ID
                 <input
                   value={runInput}
                   maxLength={64}
                   pattern="[a-z0-9][a-z0-9_\-]{0,63}"
                   onChange={(event) => setRunInput(event.target.value)}
-                  className="mt-1 font-mono normal-case tracking-normal text-[13px] h-[34px] py-1"
+                  className="mt-1 font-mono normal-case tracking-normal text-[14px] h-10"
                 />
               </label>
-              <Button variant="secondary" size="sm" type="submit" className="h-[34px]">
+              <Button variant="secondary" size="sm" type="submit" className="h-10">
                 Load run
               </Button>
             </form>
           )}
         </div>
 
-        <div className="hidden lg:flex items-center gap-4 font-mono text-[11px] text-muted">
-          <span>Dataset: ULB fraud (0.172%)</span>
-          <span className="text-rule-strong">·</span>
-          <span>Stage 2: Statevector QSVM</span>
-          {activeRun && (
-            <>
-              <span className="text-rule-strong">·</span>
-              <span className="text-ink">Seed {activeRun.seed}</span>
-            </>
-          )}
-        </div>
+        <dl className="m-0 hidden gap-8 lg:flex">
+          {[["Dataset", "ULB fraud"], ["Second model", "QSVM simulator"], ...(activeRun ? [["Seed", String(activeRun.seed)]] : [])].map(([name, value]) => (
+            <div key={name}>
+              <dt className="nc-eyebrow text-subtle">{name}</dt>
+              <dd className="nc-display m-0 mt-1 text-[1.1rem]">{value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
       {mode === "stub" ? (

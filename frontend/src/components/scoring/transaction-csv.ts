@@ -12,18 +12,28 @@ function fields(line: string, lineNumber: number): string[] {
   }
 }
 
-export function parseTransactions(csv: string, featureNames: string[]) {
+/** Read the start of a CSV of any size, ending on a whole line. */
+export async function readCsvStart(file: File) {
+  const text = await file.slice(0, maxCsvSize).text();
+  return file.size > maxCsvSize ? text.slice(0, text.lastIndexOf("\n") + 1) : text;
+}
+
+/** Check every row before scoring. With `firstRows`, use the first rows of a long file instead of rejecting it. */
+export function parseTransactions(csv: string, featureNames: string[], firstRows = false) {
   if (csv.length > maxCsvSize) throw new Error("Use a CSV under 256 KB.");
   const lines = csv.replace(/^\uFEFF/, "").split(/\r?\n/);
-  const header = fields(lines[0], 1);
+  const header = fields(lines[0], 1).map(name => name.toLowerCase());
   if (new Set(header).size !== header.length) throw new Error("CSV headers must be unique.");
-  const columns = featureNames.map(name => header.indexOf(name));
-  if (columns.some(column => column < 0)) {
-    throw new Error("Include every required model feature as a CSV column.");
+  const columns = featureNames.map(name => header.indexOf(name.toLowerCase()));
+  const missing = featureNames.filter((_, index) => columns[index] < 0);
+  if (missing.length) {
+    const names = missing.slice(0, 5).join(", ") + (missing.length > 5 ? ` and ${missing.length - 5} more` : "");
+    throw new Error(`The CSV is missing these columns: ${names}. The model needs V1 through V28 and Amount.`);
   }
   const transactions = [];
   for (let index = 1; index < lines.length; index++) {
     if (!lines[index].trim()) continue;
+    if (transactions.length === maxBatchRows && firstRows) break;
     if (transactions.length === maxBatchRows) throw new Error(`Use at most ${maxBatchRows} transactions per batch.`);
     const line = index + 1;
     const values = fields(lines[index], line);

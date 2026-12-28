@@ -1,12 +1,15 @@
 "use client";
 
 import useSWR from "swr";
-import { ArchitectureAndTrustSection } from "@/components/landing/architecture-trust";
+import { Features } from "@/components/landing/features";
 import { HeroSection } from "@/components/landing/hero-section";
-import { HowItWorksSection } from "@/components/landing/how-it-works-section";
+import { Intelligence } from "@/components/landing/intelligence";
 import { LiveTryItSection } from "@/components/landing/live-try-it";
 import { MeasuredResultsSection } from "@/components/landing/measured-results";
-import { ProblemSection } from "@/components/landing/problem-section";
+import { Statement } from "@/components/landing/statement";
+import { Faq, Trust } from "@/components/landing/trust";
+import { UnderTheHood } from "@/components/landing/under-the-hood";
+import { Workflow } from "@/components/landing/workflow";
 import { readActiveRun, readApi, readEvidence } from "@/lib/api";
 
 export default function LandingPage() {
@@ -40,9 +43,12 @@ export default function LandingPage() {
 
   return (
     <>
-      <HeroSection activeRun={activeRun.data} />
-      <ProblemSection />
-      <HowItWorksSection />
+      <HeroSection />
+      <Statement />
+      <Features />
+      <Workflow />
+      <Intelligence />
+      <UnderTheHood />
       <LiveTryItSection apiReachable={apiReachable} activeRun={activeRun.data} />
       <MeasuredResultsSection
         evidence={evidence.data}
@@ -51,7 +57,8 @@ export default function LandingPage() {
         sampleKernel={sampleKernel.data}
         sampleCircuits={sampleCircuits.data}
       />
-      <ArchitectureAndTrustSection />
+      <Trust />
+      <Faq />
     </>
   );
 }

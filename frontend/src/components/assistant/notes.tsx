@@ -58,7 +58,7 @@ export function SavedNotes() {
       {notes.data && (notes.data.length ? (
         <ul className="mt-4 mb-0 list-none space-y-2 p-0">
           {notes.data.map((note) => (
-            <li key={note.id} className="flex items-start justify-between gap-3 border border-rule p-3 text-sm">
+            <li key={note.id} className="flex items-start justify-between gap-3 border border-rule p-3 text-sm rounded-xs">
               <span className="min-w-0 break-words">{note.text}</span>
               <Button size="sm" variant="ghost" disabled={busy} aria-label={`Delete note: ${note.text.slice(0, 40)}`} onClick={() => void change(() => deleteNote(id, note.id))}>Delete</Button>
             </li>

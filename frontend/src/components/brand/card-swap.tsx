@@ -215,7 +215,7 @@ export function CardSwap({
       {/* Stack viewport */}
       <div
         aria-live="off"
-        aria-label="Illustrative transaction card stack"
+        aria-label="Transaction card stack"
         style={stageStyle}
         className="relative min-h-[345px] sm:min-h-[395px] w-full flex items-end justify-start pt-14 sm:pt-20 pb-2"
       >
@@ -279,23 +279,23 @@ export function CardSwap({
       </div>
 
       {/* Controls: Pause/Play + scenario selector pills */}
-      <div className="mt-4 flex w-full max-w-[460px] flex-wrap items-center justify-between gap-2 border border-white/15 bg-[#0b0c0e]/92 px-3 py-2 rounded-none">
+      <div className="mt-4 flex w-full max-w-[460px] flex-wrap items-center justify-between gap-2 rounded-xl border border-rule-strong bg-surface px-3 py-2">
         <button
           type="button"
           onClick={() => setPausedByUser((prev) => !prev)}
           aria-pressed={pausedByUser}
           aria-label={pausedByUser || reducedMotion ? "Play card rotation" : "Pause card rotation"}
           disabled={reducedMotion}
-          className="inline-flex items-center gap-1.5 rounded-none border border-white/18 bg-white/5 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[#ffffff] hover:border-white/40 hover:bg-white/10 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] text-ink transition-colors hover:bg-sand disabled:hover:bg-transparent"
         >
           {pausedByUser || reducedMotion ? (
             <>
-              <PlayIcon className="h-3 w-3 text-[#8ca8ff]" />
+              <PlayIcon className="h-3 w-3" />
               <span>{reducedMotion ? "Static stack" : "Play"}</span>
             </>
           ) : (
             <>
-              <PauseIcon className="h-3 w-3 text-[#8ca8ff]" />
+              <PauseIcon className="h-3 w-3" />
               <span>Pause</span>
             </>
           )}
@@ -309,16 +309,16 @@ export function CardSwap({
                 key={item.id}
                 type="button"
                 onClick={() => bringToFront(idx)}
-                aria-label={`0${idx + 1} · ${item.label}`}
+                aria-label={`${idx + 1}: ${item.label}`}
                 aria-pressed={active}
                 className={cn(
-                  "h-6 min-w-6 rounded-none border px-1.5 font-mono text-[10px] transition-colors",
+                  "h-7 min-w-7 rounded-lg px-1.5 font-mono text-[12px] transition-colors",
                   active
-                    ? "border-[#ffffff] bg-[#ffffff] text-[#05060a] font-semibold"
-                    : "border-white/18 bg-transparent text-white/75 hover:border-white/45 hover:text-white",
+                    ? "bg-ink text-canvas"
+                    : "text-muted hover:bg-sand hover:text-ink",
                 )}
               >
-                0{idx + 1}
+                {idx + 1}
               </button>
             );
           })}

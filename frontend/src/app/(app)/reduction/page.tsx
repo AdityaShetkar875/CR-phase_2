@@ -29,7 +29,7 @@ function SamplePage() {
   return (
     <>
       <PageIntro
-        eyebrow="03 · Projection"
+        eyebrow="Projection"
         title="Feature reduction"
         description="Inspect how full transaction features are compressed into ordered rotation angles for the 8-qubit QSVM circuit."
       />
@@ -65,7 +65,7 @@ function SamplePage() {
           />
 
           <Card>
-            <div className="grid grid-cols-1 gap-px border border-rule bg-rule md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-px border border-rule bg-rule md:grid-cols-3 rounded-sm overflow-hidden">
               <div className="bg-elevated p-4">
                 <div className="nc-eyebrow text-muted">Stage 1 · Input space</div>
                 <div className="mt-1 font-mono text-lg font-medium text-ink">

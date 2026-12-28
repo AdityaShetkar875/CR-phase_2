@@ -33,7 +33,7 @@ function Chart({
   const theme = useThemeMode();
   const baseOption = buildChartThemeOption(theme);
   return (
-    <Card className="p-4 sm:p-5">
+    <Card>
       <figure className="m-0">
         <CardHeader className="mb-2">
           <div>
@@ -57,7 +57,7 @@ function Chart({
           />
         </div>
         <details open={process.env.NEXT_PUBLIC_CHARTS_AVAILABLE === "false" ? true : undefined} className="mt-3">
-          <summary className="cursor-pointer font-mono text-[11px] uppercase tracking-[0.1em] text-muted hover:text-accent">
+          <summary className="cursor-pointer font-sans text-[11px] uppercase tracking-[0.05em] text-muted hover:text-accent">
             View data table
           </summary>
           <div className="mt-2">
@@ -98,7 +98,7 @@ export function DataTable({
   );
 }
 
-export function BarChart({ title, description, data }: { title: string; description: string; data: Trend[] }) {
+export function BarChart({ title, description, data, tone = "default" }: { title: string; description: string; data: Trend[]; tone?: "default" | "quantum" | "risk" }) {
   const theme = useThemeMode();
   const palette = getChartPalette(theme);
   return (
@@ -124,7 +124,7 @@ export function BarChart({ title, description, data }: { title: string; descript
           {
             type: "bar",
             barMaxWidth: 38,
-            itemStyle: { color: palette.series[0], borderRadius: [2, 2, 0, 0] },
+            itemStyle: { color: tone === "risk" ? palette.risk : palette.series[tone === "quantum" ? 1 : 0], borderRadius: [6, 6, 0, 0] },
             data: data.map((item) => item.value),
           },
         ],
@@ -190,7 +190,7 @@ export function PolicyMetricChart({
           },
           data: values.map((value, index) => ({
             value,
-            itemStyle: { color: palette.series[index === 0 ? 0 : 2], borderRadius: [0, 3, 3, 0] },
+            itemStyle: { color: palette.series[index === 0 ? 0 : 3], borderRadius: [0, 10, 10, 0] },
           })),
         }],
       }}
@@ -239,7 +239,7 @@ export function PolicyCurveChart({
         series: [
           {
             ...line("XGBoost only", classical, palette.series[0], "solid"),
-            markLine: { symbol: "none", label: { show: false }, lineStyle: { color: palette.muted, type: "dotted" }, data: [{ xAxis: budgets[selected] }] },
+            markLine: { symbol: "none", label: { show: false }, lineStyle: { color: palette.series[2], type: "dotted" }, data: [{ xAxis: budgets[selected] }] },
           },
           line("XGBoost + QSVM", hybrid, palette.series[3], "dashed"),
         ],
@@ -438,7 +438,7 @@ export function HeatmapChart({
                 className="h-2 rounded-sm"
                 style={{ background: `linear-gradient(to right, ${palette.heatmap.join(", ")})` }}
               />
-              <div className="mt-1 flex justify-between gap-2 font-mono text-[10px]">
+              <div className="mt-1 flex justify-between gap-2 font-mono text-[11px]">
                 <span>{scaleValue(scaleMin)} · Lower similarity</span>
                 <span>{scaleValue(scaleMax)} · Higher similarity</span>
               </div>

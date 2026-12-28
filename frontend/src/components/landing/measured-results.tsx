@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { ImbalanceGrid, Stats, TestBars } from "@/components/landing/numbers";
+import { Caption, CtaLink, GridLines, Headline, sectionTitle } from "@/components/landing/fx";
 import { useScrollReveal } from "@/components/landing/use-reveal";
 import { HeatmapChart } from "@/components/charts/charts";
 import { CircuitLegend, circuitMapLabel } from "@/components/charts/circuit-legend";
@@ -31,36 +33,22 @@ export function MeasuredResultsSection({
 
   return (
     <>
-      <section id="results" className="border-b border-rule bg-canvas">
-        <div className="nc-rail nc-crosshair-row px-4 py-14 sm:px-8">
-          <span className="nc-crosshair-tl" aria-hidden="true" />
-          <span className="nc-crosshair-tr" aria-hidden="true" />
-
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-            <div>
-              <p className="nc-eyebrow text-accent mb-2">04 · Measured results</p>
-              <h2 className="font-mono text-2xl sm:text-3xl font-medium tracking-tight text-ink m-0">
-                Held-out test window comparison.
-              </h2>
-            </div>
-            {evidence && (
-              <div className="font-mono text-xs text-muted border border-rule bg-surface px-3 py-1.5 rounded-xs">
-                Run ID: <strong className="text-ink">{evidence.run.run_id}</strong> · Seed{" "}
-                <strong className="text-ink">{evidence.run.seed}</strong>
-              </div>
-            )}
-          </div>
-
+      <section id="results" className="relative scroll-mt-16 py-28 lg:py-40">
+        <GridLines />
+        <div className="nc-container relative">
+          <Caption>The numbers</Caption>
+          <Headline text="Measured, not promised." className={sectionTitle} />
+          <Stats />
+          <ImbalanceGrid />
+          <div className="mt-6 rounded-3xl border border-rule bg-surface p-7 sm:p-10 lg:p-14">
           {evidence && xgbOnly && cascade ? (
-            <div className="space-y-6">
-              <p className="text-sm text-muted max-w-3xl m-0">
-                Measured on <strong className="text-ink">{count.format(evidence.test_transactions)}</strong>{" "}
-                held-out transactions containing{" "}
-                <strong className="text-ink">{count.format(evidence.test_fraud)}</strong> fraud cases
-                (validation FPR cap {smallPercent.format(evidence.validation_fpr_cap)}). The quantum
-                stage runs on an exact classical statevector simulator. On this window, the cascade and
-                XGBoost alone performed very similarly; Needlecast does not claim quantum advantage.
-              </p>
+            <div className="space-y-10">
+              <TestBars
+                transactions={evidence.test_transactions}
+                frauds={evidence.test_fraud}
+                xgb={xgbOnly.metrics}
+                hybrid={cascade.metrics}
+              />
 
               <TableScroll label="Measured benchmark results">
                 <Table>
@@ -100,25 +88,20 @@ export function MeasuredResultsSection({
                 </Table>
               </TableScroll>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
-                <span>
-                  Source: published run evidence ({evidence.run.run_id}) ·{" "}
-                  {count.format(evidence.test_fraud)} fraud cases in test split.
-                </span>
-                <Link href="/comparison" className="font-mono text-accent hover:underline">
-                  Full comparison in dashboard →
-                </Link>
+              <div className="flex flex-wrap items-center justify-between gap-4 text-[14px] text-subtle">
+                <span>From run {evidence.run.run_id}, seed {evidence.run.seed}. The quantum model runs on a simulator.</span>
+                <CtaLink href="/comparison" variant="outline">See the full comparison</CtaLink>
               </div>
             </div>
           ) : evidenceLoading ? (
-            <div className="border border-rule bg-surface p-6 space-y-3 rounded-xs">
-              <p className="font-mono text-xs text-muted m-0">Results load from the active run…</p>
+            <div className="space-y-3">
+              <p className="nc-display text-[1.6rem] text-ink m-0">Results load from the active run…</p>
               <Skeleton className="h-10 w-full" />
               <Skeleton className="h-24 w-full" />
             </div>
           ) : (
-            <div className="border border-rule bg-surface p-6 rounded-xs space-y-3">
-              <p className="font-mono text-xs uppercase tracking-[0.08em] text-muted m-0">
+            <div className="space-y-3">
+              <p className="nc-display m-0 text-[1.6rem] text-ink">
                 Results load from the active run
               </p>
               <p className="text-sm text-muted m-0">
@@ -138,25 +121,16 @@ export function MeasuredResultsSection({
               )}
             </div>
           )}
+          </div>
         </div>
       </section>
 
       {/* Quantum diagnostics preview */}
-      <section ref={diagRef} id="diagnostics-preview" className="border-b border-rule bg-surface">
-        <div className="nc-rail nc-crosshair-row px-4 py-12 sm:px-8">
-          <span className="nc-crosshair-tl" aria-hidden="true" />
-          <span className="nc-crosshair-tr" aria-hidden="true" />
-
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-            <div>
-              <p className="nc-eyebrow text-accent mb-2">05 · Quantum diagnostics preview</p>
-              <h2 className="font-mono text-2xl sm:text-3xl font-medium tracking-tight text-ink m-0">
-                Transaction similarity and circuit depth
-              </h2>
-            </div>
-            <Link href="/diagnostics" className="font-mono text-xs text-accent hover:underline">
-              Open diagnostics →
-            </Link>
+      <section ref={diagRef} id="diagnostics-preview" className="pb-28 lg:pb-40">
+        <div className="nc-container">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+            <Headline text="Look inside the quantum model." className="max-w-[18ch] text-[clamp(1.9rem,3.2vw,2.9rem)] text-ink" />
+            <CtaLink href="/diagnostics" variant="outline">Open diagnostics</CtaLink>
           </div>
 
           {evidence?.kernel ? (
@@ -170,10 +144,10 @@ export function MeasuredResultsSection({
               ) : (
                 <Skeleton className="h-[360px] w-full" />
               )}
-              <div className="border border-rule bg-elevated p-5 rounded-xs space-y-4">
+              <div className="section-card m-0 space-y-5">
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <h3 className="font-mono text-[11px] font-normal uppercase tracking-[0.16em] text-ink m-0">
+                    <h3 className="nc-display m-0 text-[1.4rem] text-ink">
                       Feature-map circuits
                     </h3>
                     <ModelBadge family="quantum" label="QSVM Simulator" />
@@ -221,8 +195,8 @@ export function MeasuredResultsSection({
                   <Skeleton className="h-[360px] w-full" />
                 ))}
               {sampleCircuits && (
-                <div className="border border-rule bg-elevated p-5 rounded-xs space-y-4">
-                  <h3 className="font-mono text-[11px] font-normal uppercase tracking-[0.16em] text-ink m-0 mb-2">
+                <div className="section-card m-0 space-y-5">
+                  <h3 className="nc-display m-0 text-[1.4rem] text-ink">
                     Placeholder circuit register
                   </h3>
                   <p className="text-sm text-muted mb-4">
@@ -255,7 +229,7 @@ export function MeasuredResultsSection({
               )}
             </div>
           ) : (
-            <div className="border border-rule bg-elevated p-6 rounded-xs font-mono text-xs text-muted">
+            <div className="rounded-3xl border border-rule bg-surface p-8 text-[15px] text-muted">
               Kernel heatmaps and circuit diagnostics load from the active run or sample artifacts
               when the API is running.
             </div>
