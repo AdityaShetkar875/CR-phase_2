@@ -19,6 +19,7 @@ from backend.app.routers import (
     datasets,
     diagnostics,
     health,
+    ieee,
     jobs,
     models,
     pipeline,
@@ -30,6 +31,7 @@ from backend.app.services.artifact_store import LocalArtifactStore
 from backend.app.services.assistant import Assistant
 from backend.app.services.database import RunCatalog
 from backend.app.services.errors import ServiceError
+from backend.app.services.ieee import ULB_MODEL_DIR, IeeeModel
 from backend.app.services.job_service import InMemoryJobStore, PostgresJobStore
 from backend.app.services.live_scoring import LiveScoringService, QuantumWorkers
 from backend.app.services.memory import build_notes
@@ -72,6 +74,8 @@ def create_app(settings: ApiSettings | None = None) -> FastAPI:
         service.state.bundles = None
         service.state.scorer = StubScoringService()
         service.state.jobs = InMemoryJobStore()
+    service.state.ieee = IeeeModel()
+    service.state.ulb_upload = IeeeModel(ULB_MODEL_DIR)
     service.state.assistant = Assistant(settings, build_notes(settings), service.state.scorer)
     log = logging.getLogger("uvicorn.error").getChild("needlecast")
     log.setLevel(settings.log_level)
@@ -134,8 +138,20 @@ def create_app(settings: ApiSettings | None = None) -> FastAPI:
             request, error.status_code, "http_error", "The requested operation is unavailable."
         )
 
-    for module in (health, datasets, pipeline, models, diagnostics, score, jobs, runs, assistant):
+    for module in (
+        health,
+        datasets,
+        pipeline,
+        models,
+        diagnostics,
+        score,
+        ieee,
+        jobs,
+        runs,
+        assistant,
+    ):
         service.include_router(module.router)
+    service.include_router(ieee.ulb_router)
     return service
 
 
