@@ -1,4 +1,5 @@
 import evidence from "@/content/landing-evidence.json";
+import results from "@/content/standards-evidence.json";
 import { count, percent } from "@/lib/format";
 
 export type RouteCode = "classical_only" | "quantum_rescored" | "classical_fallback";
@@ -22,6 +23,12 @@ export interface TestPayment {
 
 export const landingEvidence = evidence;
 export const testPayments = evidence.payments as unknown as Record<keyof typeof evidence.payments, TestPayment>;
+/** Results for the whole held-out test, from the same seed as the payments above. */
+export const testTotals = {
+  payments: results.test_transactions,
+  frauds: results.test_fraud,
+  ...results.runs.find((run) => run.seed === evidence.seed)!,
+};
 export const testSource = `ULB test, seed ${evidence.seed}`;
 
 export const scoreText = (value: number) => (value < 0.001 ? "under 0.1%" : percent.format(value));

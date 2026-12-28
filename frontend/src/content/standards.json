@@ -1,0 +1,69 @@
+{
+  "updated": "2026-12-28",
+  "note": "This is a self-assessment made from public summaries of the standards. It is not a certification, and nobody outside the team has audited it.",
+  "standards": [
+    { "id": "ISO/IEC TS 4213:2022", "topic": "Measuring classification performance", "status": "Partly", "done": "Metrics, baselines, confidence intervals, and significance tests are reported.", "open": "Throughput and energy use are not measured, and results cover one dataset.", "url": "https://www.iso.org/standard/79799.html" },
+    { "id": "ISO/IEC 23894:2023", "topic": "AI risk management", "status": "Partly", "done": "Ten risks are recorded with controls, owners, and next steps.", "open": "The team still has to approve the ratings and review them on schedule.", "url": "https://shop.standards.ie/en-ie/standards/iso-iec-23894-2023-1317387_saig_iso_iso_3222754" },
+    { "id": "ISO/IEC 42001:2023", "topic": "AI management system", "status": "Partly", "done": "A draft policy, owner roles, and a review schedule are written.", "open": "Named people, team approval, and a first completed review are missing.", "url": "https://www.iso.org/standard/42001" },
+    { "id": "ISO/IEC 27001:2022", "topic": "Information security", "status": "Gaps", "done": "Input checks, automated tests, request logs, and model rollback are in place.", "open": "Sign-in, user roles, and a log of who did what are missing.", "url": "https://www.iso.org/standard/27001" }
+  ],
+  "controls": [
+    { "clause": "5.3.2", "topic": "Representative data", "status": "Partly", "text": "The ULB release holds 284,807 real card payments from two days in 2013, with 492 frauds. Two days cannot represent other years, banks, or countries." },
+    { "clause": "5.3.3", "topic": "Preprocessing", "status": "In place", "text": "Scaling and PCA are fitted on training rows only, then frozen." },
+    { "clause": "5.3.4–5.3.5", "topic": "Training, validation, and test data", "status": "In place", "text": "Split by time: 170,882 training, 56,963 validation, and 56,962 test payments. The real fraud rate is kept in every part." },
+    { "clause": "5.3.6", "topic": "Cross-validation", "status": "In place", "text": "The calibrator and combiner learn from time-ordered, out-of-fold predictions." },
+    { "clause": "5.3.7", "topic": "Limiting information leakage", "status": "Partly", "text": "Thresholds were fixed on validation before testing. Later experiments looked at the same test period again, so a new claim needs new data." },
+    { "clause": "5.3.8", "topic": "Limiting channel effects", "status": "Partly", "text": "V1 to V28 are anonymised, so we cannot check whether the way data was collected affects them." },
+    { "clause": "5.3.9", "topic": "Ground truth", "status": "Partly", "text": "Labels come from the dataset publisher. The release does not say when each fraud was confirmed." },
+    { "clause": "5.3.10–5.3.12", "topic": "Settings and environment", "status": "In place", "text": "Five seeds, saved models with checksums, and recorded software versions. Everything ran on an Apple Silicon CPU, and the quantum circuit is simulated." },
+    { "clause": "5.3.13", "topic": "Suitable baselines", "status": "In place", "text": "The cascade is compared with the same XGBoost model without QSVM, and separately with other classical models." },
+    { "clause": "6.2–6.3", "topic": "Binary classification metrics", "status": "Partly", "text": "Confusion matrix, accuracy, precision, recall, specificity, F1, F2, ROC AUC, and average precision are reported. Lift, cumulative response, and Kullback–Leibler divergence are not." },
+    { "clause": "6.6", "topic": "Computing cost", "status": "Partly", "text": "Latency is measured. Throughput and energy use are not." },
+    { "clause": "7", "topic": "Statistical significance", "status": "In place", "text": "McNemar test for decisions, plus a paired t-test and a bootstrap interval for average precision." }
+  ],
+  "risks": [
+    { "id": "R1", "risk": "Fraud is missed. The test missed 19 of 75 frauds.", "likelihood": 3, "impact": 3, "control": "Analysts can change the review budget and see how many frauds each budget catches.", "next": "Test on a second dataset and check confirmed outcomes.", "owner": "ML lead" },
+    { "id": "R2", "risk": "Customer behaviour changes and the model gets worse. Recall fell to 58.3% in the last third of the test without a drift warning.", "likelihood": 3, "impact": 3, "control": "Drift checks on all 29 inputs and the XGBoost score.", "next": "Track recall on confirmed frauds, because drift checks alone missed this fall.", "owner": "ML lead" },
+    { "id": "R3", "risk": "Someone without permission uses the public API.", "likelihood": 3, "impact": 3, "control": "Input limits and a shared cap on AI requests.", "next": "Add sign-in and roles, checked by the API.", "owner": "Backend lead" },
+    { "id": "R4", "risk": "An action cannot be traced to a person.", "likelihood": 3, "impact": 2, "control": "Request IDs and scoring logs. Case history stays in the browser.", "next": "Store a server log with the user, action, and time.", "owner": "Backend lead" },
+    { "id": "R5", "risk": "A real payment is stopped by mistake.", "likelihood": 1, "impact": 2, "control": "Needlecast only recommends a review. An analyst decides.", "next": "Record how often analysts reject alerts.", "owner": "Project lead" },
+    { "id": "R6", "risk": "The AI assistant writes something wrong.", "likelihood": 2, "impact": 2, "control": "Code supplies the evidence and rejects figures that are not in it. Fixed rules take over when a check fails. The assistant cannot change scores.", "next": "Review a sample of verdicts by hand each month.", "owner": "ML lead" },
+    { "id": "R7", "risk": "Sensitive data reaches an outside AI provider.", "likelihood": 2, "impact": 3, "control": "V1 to V28 values are not sent. Scores, amounts, input names, and analyst notes are.", "next": "Agree provider terms and tell analysts not to type personal details in notes.", "owner": "Project lead" },
+    { "id": "R8", "risk": "The quantum step is slow or fails.", "likelihood": 2, "impact": 1, "control": "A 20 ms limit, then the XGBoost decision is used. A full outage gave the same decisions as XGBoost alone.", "next": "Watch the fallback rate.", "owner": "Backend lead" },
+    { "id": "R9", "risk": "People believe the quantum step adds more than it does.", "likelihood": 2, "impact": 2, "control": "Every result shows XGBoost alone beside the cascade, and the simulator is named.", "next": "Repeat the comparison on a second dataset.", "owner": "Project lead" },
+    { "id": "R10", "risk": "A wrong or altered model goes live.", "likelihood": 1, "impact": 3, "control": "Checksums and a test score are checked before activation. Earlier models are kept for rollback.", "next": "Require a second person to approve activation.", "owner": "Backend lead" }
+  ],
+  "policy": [
+    { "title": "People decide", "text": "Needlecast recommends reviews. It does not block payments, and an analyst makes the final decision." },
+    { "title": "Report results honestly", "text": "We publish missed frauds, false alerts, and uncertainty. We do not claim a quantum advantage without evidence." },
+    { "title": "Explain every alert", "text": "Each score shows its route and threshold, and AI text is labelled with the model or rules that wrote it." },
+    { "title": "Use as little data as possible", "text": "V1 to V28 values stay out of our logs and are not sent to AI providers. Amounts and scores are sent so the assistant can explain a decision. The prototype uses public, anonymised payments and made-up examples. Do not upload customer data to it." },
+    { "title": "Test before release", "text": "A model goes live only after its checksum and test score pass, with an earlier version ready for rollback." },
+    { "title": "Fix problems openly", "text": "Anyone can report a concern to the project lead. We record it, name an owner, and update the risk register." }
+  ],
+  "owners": [
+    { "role": "Project lead", "duty": "Approves the policy, tracks risks, and reviews outside providers" },
+    { "role": "ML lead", "duty": "Data, model tests, drift, and the performance report" },
+    { "role": "Backend lead", "duty": "API security, logs, model activation, and rollback" },
+    { "role": "Frontend lead", "duty": "Clear labels, accessibility, and case records" }
+  ],
+  "reviews": [
+    { "when": "Every week during a pilot", "what": "Drift, fallback rate, failures, and alert volume", "owner": "ML lead" },
+    { "when": "Every month", "what": "Confirmed fraud outcomes and a sample of AI verdicts", "owner": "ML lead" },
+    { "when": "Every three months", "what": "Risk register, access list, and outside providers", "owner": "Project lead" },
+    { "when": "Before each model or policy change", "what": "Performance report, approval, and rollback test", "owner": "Backend lead" }
+  ],
+  "security": [
+    { "control": "8.5", "topic": "Secure sign-in", "status": "Missing", "text": "The website and scoring API are open to anyone." },
+    { "control": "5.15, 5.18", "topic": "Access rights and roles", "status": "Missing", "text": "There are no analyst or administrator roles." },
+    { "control": "8.15", "topic": "Logging", "status": "Partly", "text": "Requests, model, decision, and route are logged without raw values. The log does not say who acted." },
+    { "control": "8.8", "topic": "Known software weaknesses", "status": "Missing", "text": "No scheduled scan checks our packages for known security problems." },
+    { "control": "5.23", "topic": "Cloud services", "status": "Partly", "text": "Hosting and AI providers are documented. Their terms have not been formally reviewed." },
+    { "control": "5.34", "topic": "Privacy", "status": "Partly", "text": "Raw values stay out of logs. There is no agreed period for deleting notes and cases." },
+    { "control": "8.16", "topic": "Monitoring", "status": "Partly", "text": "Monitoring covers one browser. A shared system needs alerts on the server." },
+    { "control": "8.24", "topic": "Encryption", "status": "Partly", "text": "The live website uses HTTPS. Encryption of stored data has not been checked." },
+    { "control": "8.26", "topic": "Input checks", "status": "In place", "text": "The API checks types, names, and lengths and returns safe error messages." },
+    { "control": "8.29", "topic": "Security in testing", "status": "Partly", "text": "Automated tests run on each change. No penetration test has been done." },
+    { "control": "8.32", "topic": "Change management", "status": "In place", "text": "Model changes are recorded, checked, and reversible." }
+  ]
+}

@@ -1,6 +1,6 @@
 /** Small line drawings of the product, drawn from the results in landing-evidence.json. */
 import type { ReactNode } from "react";
-import { landingEvidence, paymentName, scoreText, testPayments, testSource } from "@/content/landing-scenarios";
+import { landingEvidence, paymentName, scoreText, testPayments, testSource, testTotals } from "@/content/landing-scenarios";
 import { amount, count, percent } from "@/lib/format";
 
 const { caught } = testPayments;
@@ -67,6 +67,27 @@ function arc(value: number) {
 }
 
 export function ScreenArt() {
+  const { xgboost, frauds } = testTotals;
+  const metrics = [["Recall", xgboost.recall], ["F1", xgboost.f1], ["Average precision", xgboost.average_precision], ["ROC AUC", xgboost.roc_auc]] as const;
+  return (
+    <Frame title="XGBoost on the ULB test" label={`XGBoost alone had ${percent.format(xgboost.precision)} precision and caught ${xgboost.tp} of ${frauds} frauds`}>
+      <circle cx="108" cy="150" r="52" fill="none" stroke={sand} strokeWidth="12" />
+      <path data-draw d={arc(xgboost.precision)} fill="none" stroke={blue} strokeWidth="12" strokeLinecap="round" />
+      <T x={108} y={158} size={24} font={serif} anchor="middle">{percent.format(xgboost.precision)}</T>
+      <T x={108} y={232} size={12} fill={slate} anchor="middle">precision</T>
+      {metrics.map(([name, value], index) => (
+        <g key={name}>
+          <T x={204} y={92 + index * 42} size={12} fill={slate}>{name}</T>
+          <T x={380} y={92 + index * 42} size={12} font={mono} anchor="end">{value.toFixed(4)}</T>
+          <Bar x={204} y={99 + index * 42} width={176} value={value} color={blue} />
+        </g>
+      ))}
+      <Pill x={36} y={272} width={176} color={deepBlue}>{`${xgboost.tp} of ${frauds} frauds caught`}</Pill>
+    </Frame>
+  );
+}
+
+export function FirstScoreArt() {
   const reasons = caught.reasons.filter(([, value]) => value > 0).slice(0, 4);
   return (
     <Frame title={paymentName(caught)} label={`XGBoost gives this payment a fraud score of ${percent.format(caught.classical)}, with the features that raised it most`}>

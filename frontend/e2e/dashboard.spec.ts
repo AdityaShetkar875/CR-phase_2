@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 test("landing page renders hero, card-swap controls, reduced motion, and navigation to /overview", async ({ page }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Give uncertain transactions a second opinion." }),
+    page.getByRole("heading", { level: 1, name: "Give every payment a second look" }),
   ).toBeVisible();
 
   // Pause/Play control is present and toggles
@@ -28,6 +28,23 @@ test("landing page respects prefers-reduced-motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.getByText("Static stack")).toBeVisible();
+});
+
+test("landing headline parts around the card and shows the test results", async ({ page }) => {
+  const box = page.getByText("56 of 75 frauds caught", { exact: true }).first();
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    await expect(box).toBeHidden();
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight));
+    await expect(box).toBeVisible();
+    await expect(page.getByText("8 false alerts", { exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(box).toBeVisible();
 });
 
 for (const [path, heading, evidence] of [
@@ -55,6 +72,26 @@ for (const [path, heading, evidence] of [
     }
   });
 }
+
+test("standards page shows each evidence tab and fits a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/standards");
+  await expect(page.getByRole("heading", { level: 1, name: "Standards" })).toBeVisible();
+  for (const [tab, heading] of [
+    ["Performance report", "How sure are we?"],
+    ["Risk register", "Risk register"],
+    ["AI policy", "Review schedule"],
+    ["Security", "Security controls"],
+  ] as const) {
+    await page.getByRole("tab", { name: tab }).click();
+    await expect(page.getByRole("heading", { level: 2, name: heading })).toBeVisible();
+    // Contrast is only meaningful once the tab colours have finished fading
+    await page.evaluate(() => Promise.all(document.getAnimations().filter((item) => item instanceof CSSTransition).map((item) => item.finished.catch(() => null))));
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    expect(results.violations).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  }
+});
 
 test("batch review flow scores CSV rows and inspects trace", async ({ page }) => {
   const featureNames = [...Array.from({ length: 28 }, (_, i) => `V${i + 1}`), "Amount"];
@@ -143,13 +180,14 @@ test("API-down fallback renders gracefully on landing page", async ({ page }) =>
 });
 
 for (const theme of ["dark", "light"] as const) {
-  for (const route of ["/", "/overview", "/data", "/reduction", "/scoring", "/comparison", "/diagnostics", "/roadmap"]) {
+  for (const route of ["/", "/overview", "/data", "/reduction", "/scoring", "/comparison", "/diagnostics", "/standards", "/roadmap"]) {
     test(`axe accessibility check passes on ${route} (${theme} theme)`, async ({ page }) => {
       await page.addInitScript((selectedTheme) => {
         window.localStorage.setItem("needlecast-theme", selectedTheme);
       }, theme);
       await page.goto(route);
       await page.waitForLoadState("networkidle");
+      await expect(page.locator(".nc-loader")).toHaveCount(0);
       const results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
         .analyze();
