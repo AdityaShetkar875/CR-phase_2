@@ -311,6 +311,31 @@ export function BatchReview({ run }: { run?: PublishedRun }) {
   const gaps = rows
     .filter((row) => row.upload?.blank?.length)
     .sort((a, b) => Number(b.upload!.status === "not_enough") - Number(a.upload!.status === "not_enough"));
+  // Rows that could not be scored need their values first. The rest are optional.
+  const required = gaps.filter((row) => row.upload!.status === "not_enough");
+  const optional = gaps.filter((row) => row.upload!.status !== "not_enough");
+  const gapFields = (row: Row) => (
+    <fieldset key={row.line} className="section-card">
+      <legend>
+        Line {row.line}
+        {row.upload!.status === "not_enough" && " · not scored yet"}
+      </legend>
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
+        {row.upload!.blank!.map((column) => (
+          <label key={column}>
+            {column}
+            <Input
+              aria-label={`${column} for line ${row.line}`}
+              value={fills[`${row.line}:${column}`] ?? ""}
+              onChange={(event) =>
+                setFills((previous) => ({ ...previous, [`${row.line}:${column}`]: event.target.value }))
+              }
+            />
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
   const waiting = rows.filter((row) => !row.result).length;
   const visible = onlyFlagged ? flagged : rows;
   const showDemoBatch = run?.quantum_routing_enabled && run.policy_id === demoPolicyId;
@@ -557,30 +582,18 @@ export function BatchReview({ run }: { run?: PublishedRun }) {
                 </div>
               </CardHeader>
               <div className="space-y-3 text-xs">
-                {gaps.slice(0, shownGapRows).map((row) => (
-                  <fieldset key={row.line} className="section-card">
-                    <legend>
-                      Line {row.line}
-                      {row.upload!.status === "not_enough" && " · not scored yet"}
-                    </legend>
-                    <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
-                      {row.upload!.blank!.map((column) => (
-                        <label key={column}>
-                          {column}
-                          <Input
-                            aria-label={`${column} for line ${row.line}`}
-                            value={fills[`${row.line}:${column}`] ?? ""}
-                            onChange={(event) =>
-                              setFills((previous) => ({ ...previous, [`${row.line}:${column}`]: event.target.value }))
-                            }
-                          />
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-                ))}
-                {gaps.length > shownGapRows && (
-                  <p className="m-0">{gaps.length - shownGapRows} more rows have gaps. Fill those in the file.</p>
+                {required.slice(0, shownGapRows).map(gapFields)}
+                {optional.length > 0 && (
+                  <details open={required.length === 0}>
+                    <summary className="cursor-pointer text-muted">
+                      {required.length === 0 ? "Optional" : "Optional, for rows that were already scored"}:{" "}
+                      {optional.length} row{optional.length === 1 ? "" : "s"} could be sharper with more values
+                    </summary>
+                    <div className="mt-3 space-y-3">{optional.slice(0, shownGapRows).map(gapFields)}</div>
+                  </details>
+                )}
+                {gaps.length > shownGapRows * 2 && (
+                  <p className="m-0">Some rows have more gaps than are listed. Fill those in the file.</p>
                 )}
                 <Button
                   variant="primary"
