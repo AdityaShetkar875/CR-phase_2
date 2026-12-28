@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NeedlecastMark } from "@/components/brand/mark";
+import { AccountControl } from "@/components/auth/account";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Sheet } from "@/components/ui/dialog";
@@ -25,6 +26,7 @@ export const dashboardSections: readonly Section[] = [
   { href: "/budget", label: "Review budget", icon: "budget", group: "Analyst desk", hint: "Frauds caught by workload" },
   { href: "/monitoring", label: "Monitoring", icon: "monitoring", group: "Analyst desk", hint: "Alerts, speed and drift" },
   { href: "/standards", label: "Standards", icon: "standards", group: "Project", hint: "ISO/IEC evidence and gaps" },
+  { href: "/compliance", label: "Compliance", icon: "compliance", group: "Project", hint: "Risks, audit log and access" },
   { href: "/roadmap", label: "Roadmap", icon: "roadmap", group: "Project", hint: "Milestones" },
 ];
 
@@ -139,6 +141,7 @@ export function DashboardTopbar({
               {mode === "live" ? <>Live<span className="hidden md:inline"> · {runId}</span></> : mode === "offline" ? "API offline" : "Sample demo"}
             </span>
           </Badge>
+          <AccountControl />
           <ThemeToggle />
         </div>
       </div>

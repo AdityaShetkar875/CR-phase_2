@@ -18,7 +18,9 @@ function WorkspaceChrome({ children }: { children: ReactNode }) {
   const path = usePathname();
   const scoring = path === "/scoring";
   const desk = dashboardSections.some((item) => item.href === path && item.group === "Analyst desk");
-  const benchmarkPage = !scoring && !desk && path !== "/roadmap" && path !== "/standards";
+  // The compliance page reads live deployment facts, so the demo/benchmark switch does not apply.
+  const compliance = path === "/compliance";
+  const benchmarkPage = !scoring && !desk && !compliance && path !== "/roadmap" && path !== "/standards";
   const requestedRun = scoring || desk ? "active" : runId;
   const resolvedRunLabel = requestedRun === "active" ? activeRun?.run_id ?? "active" : requestedRun;
 
@@ -57,7 +59,7 @@ function WorkspaceChrome({ children }: { children: ReactNode }) {
           tabIndex={-1}
           className="mx-auto w-full min-w-0 max-w-[1280px] px-4 pb-16 pt-6 outline-none sm:px-8 lg:pt-8"
         >
-          {!desk && <EvidenceSourceControls scoring={scoring || !benchmarkPage} />}
+          {!desk && !compliance && <EvidenceSourceControls scoring={scoring || !benchmarkPage} />}
           <div key={path} className="nc-enter space-y-7">
             {benchmarkPage && dataset === "ieee" ? <IeeeBenchmark /> : children}
           </div>

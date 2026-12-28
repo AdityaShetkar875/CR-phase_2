@@ -60,6 +60,14 @@
 .pg-face-name { top: 8%; left: 10%; font-size: 11cqw; font-weight: 600; letter-spacing: -.03em; }
 .pg-face-wave { top: 9%; right: 9%; font-size: 8cqw; opacity: .7; }
 .pg-chip { top: 29%; left: 10%; width: 17%; aspect-ratio: 3/4; border-radius: .35rem; background: repeating-linear-gradient(0deg, #e9e7f2 0 24%, #b9b5cc 24% 27%), #ddd; }
+.pg-face-total, .pg-face-models, .pg-face-data { font-size: 5cqw; line-height: 1.3; color: rgba(255, 255, 255, .88); }
+.pg-face-total b, .pg-face-models b, .pg-face-data b { display: block; color: #fff; font-weight: 600; }
+.pg-face-total { top: 48%; left: 10%; }
+.pg-face-total b { font-size: 14cqw; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.pg-face-models { top: 67%; left: 10%; right: 9%; display: flex; justify-content: space-between; }
+.pg-face-models b, .pg-face-data b { font-size: 6.5cqw; }
+.pg-face-models > :last-child, .pg-face-data { text-align: right; }
+.pg-face-data { bottom: 6%; right: 9%; }
 .pg-face .pg-face-mark { bottom: 6%; left: 9%; width: 16%; height: auto; }
 
 .pg-widgets { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
@@ -93,6 +101,11 @@
 .pg-cta:hover { translate: 0 -2px; }
 .pg-cta-light { background: var(--glass); color: var(--hero-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hero-ink) 25%, transparent); }
 
+/* The sign-in page shows the same card on its own. */
+.pg-hero.pg-panel { position: sticky; top: 0; height: 100vh; height: 100svh; background: radial-gradient(60% 45% at 88% 15%, var(--glow-a), transparent 70%), radial-gradient(55% 45% at 5% 80%, var(--glow-b), transparent 70%), var(--hero-bg); }
+.pg-panel .pg-hero-card { animation: pg-hover 5s ease-in-out infinite alternate; }
+@keyframes pg-hover { from { translate: -50% -50%; } to { translate: -50% calc(-50% - 12px); } }
+
 /* Phones have no room beside the card, so the halves part above and below it. */
 @media (max-width: 760px) {
   .pg-hero { --ch: 30vh; --fs: min(12vw, 6vh); }
@@ -104,6 +117,10 @@
   .pg-w3 { left: 3%; right: auto; top: calc(50% + var(--ch) * .06); bottom: auto; }
   .pg-w4 { left: auto; right: 3%; top: calc(50% + var(--ch) * .28); bottom: auto; }
   .pg-w2 small, .pg-w3 small, .pg-w4 small, .pg-w1 strong + small { display: none; }
+  /* The score boxes cover the card here, so it keeps one figure that fades as they arrive. */
+  .pg-face-models, .pg-face-data { display: none; }
+  .pg-face-total { top: 54%; font-size: 7.5cqw; opacity: calc(1 - var(--k) * 1.4); }
+  .pg-face-total b { font-size: 19cqw; }
   .pg-hero-foot { padding-bottom: 1.25rem; }
   .pg-cta { padding: 0 1.05rem; }
 }

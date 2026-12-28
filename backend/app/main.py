@@ -16,6 +16,8 @@ from starlette.exceptions import HTTPException
 from backend.app.config import VERSION, ApiSettings
 from backend.app.routers import (
     assistant,
+    audit,
+    auth,
     datasets,
     diagnostics,
     health,
@@ -27,8 +29,11 @@ from backend.app.routers import (
     score,
 )
 from backend.app.schemas.api import Error
+from backend.app.services.accounts import Accounts
 from backend.app.services.artifact_store import LocalArtifactStore
 from backend.app.services.assistant import Assistant
+from backend.app.services.audit import AuditTrail
+from backend.app.services.clerk import ClerkVerifier
 from backend.app.services.database import RunCatalog
 from backend.app.services.errors import ServiceError
 from backend.app.services.ieee import ULB_MODEL_DIR, IeeeModel
@@ -65,6 +70,16 @@ def create_app(settings: ApiSettings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     service.state.artifacts = LocalArtifactStore(settings.artifact_dir)
+    service.state.settings = settings
+    service.state.audit = AuditTrail(engine) if engine is not None else None
+    service.state.accounts = (
+        Accounts(engine) if engine is not None and settings.local_accounts else None
+    )
+    service.state.clerk = (
+        ClerkVerifier(settings.clerk_issuer, settings.clerk_authorized_parties)
+        if settings.clerk_issuer
+        else None
+    )
     if engine is not None and workers is not None:
         bundles = ModelBundles(settings.bundle_dir, RunCatalog(engine))
         service.state.bundles = bundles
@@ -149,6 +164,8 @@ def create_app(settings: ApiSettings | None = None) -> FastAPI:
         jobs,
         runs,
         assistant,
+        audit,
+        auth,
     ):
         service.include_router(module.router)
     service.include_router(ieee.ulb_router)
