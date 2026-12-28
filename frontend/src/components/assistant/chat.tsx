@@ -118,7 +118,7 @@ export function AnalystChat({ items, focus }: { items: ChatItem[]; focus?: strin
 }
 
 function Question({ text }: { text: string }) {
-  return <p className="m-0 justify-self-end w-fit max-w-[85%] whitespace-pre-wrap border border-rule bg-wash px-3 py-2 text-sm">{text}</p>;
+  return <p className="m-0 justify-self-end w-fit max-w-[85%] whitespace-pre-wrap border border-rule bg-wash px-3 py-2 text-sm rounded-xs">{text}</p>;
 }
 
 function Exchange({ turn: { question, reply } }: { turn: Turn }) {
@@ -126,7 +126,7 @@ function Exchange({ turn: { question, reply } }: { turn: Turn }) {
   return (
     <div className="grid gap-2">
       <Question text={question} />
-      <div className="max-w-[95%] border border-rule bg-elevated px-3 py-2">
+      <div className="max-w-[95%] border border-rule bg-elevated px-3 py-2 rounded-xs">
         <p className="m-0 whitespace-pre-wrap text-sm">{plain(reply.reply)}</p>
         {actions.length > 0 && <p className="muted mt-2 mb-0 text-xs">The assistant {actions.join(", ")}.</p>}
       </div>

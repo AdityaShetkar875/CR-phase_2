@@ -15,10 +15,9 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px",
-          background: "linear-gradient(155deg, #05080b 0%, #071b1e 55%, #0d4b44 100%)",
-          color: "#edf4f5",
+          background: "linear-gradient(155deg, #0a1016 0%, #1b1450 55%, #8f37cf 100%)",
+          color: "#f3f5f7",
           fontFamily: "sans-serif",
-          border: "1px solid #1b2830",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "16px", fontSize: 28, fontWeight: 700 }}>
@@ -27,12 +26,12 @@ export default function OpenGraphImage() {
               width: 44,
               height: 44,
               borderRadius: 6,
-              border: "1px solid rgba(45, 212, 191, 0.45)",
-              background: "rgba(45, 212, 191, 0.14)",
+              border: "1px solid rgba(243, 245, 247, 0.45)",
+              background: "rgba(243, 245, 247, 0.14)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              color: "#2dd4bf",
+              color: "#f3f5f7",
               fontFamily: "monospace",
             }}
           >
@@ -41,22 +40,12 @@ export default function OpenGraphImage() {
           <span>Needlecast</span>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: "18px", maxWidth: "920px" }}>
-          <div style={{ fontSize: 18, letterSpacing: "0.18em", textTransform: "uppercase", color: "#2dd4bf", fontFamily: "monospace" }}>
-            Hybrid Fraud Detection Benchmark
-          </div>
           <div style={{ fontSize: 64, fontWeight: 700, lineHeight: 1.08 }}>
             Give uncertain transactions a second opinion.
           </div>
-          <div style={{ fontSize: 24, color: "#93aab1", lineHeight: 1.4 }}>
-            XGBoost screens every case. A QSVM simulator re-scores the uncertainty band under a bounded cost policy.
+          <div style={{ fontSize: 24, color: "#d9dfe5", lineHeight: 1.4 }}>
+            XGBoost checks every payment. A simulated quantum model checks the close calls.
           </div>
-        </div>
-        <div style={{ display: "flex", gap: "24px", fontSize: 18, color: "#93aab1", fontFamily: "monospace" }}>
-          <span>ULB Benchmark</span>
-          <span>•</span>
-          <span>Chronological Splits</span>
-          <span>•</span>
-          <span>Simulator-First</span>
         </div>
       </div>
     ),

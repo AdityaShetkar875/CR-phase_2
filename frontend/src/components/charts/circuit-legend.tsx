@@ -30,7 +30,7 @@ export function CircuitLegend({ names, transpiled = true }: { names: readonly st
           ))}
         </dl>
       )}
-      <p className="m-0">
+      <p className="m-0 pt-1">
         <strong className="font-medium text-ink">Raw depth</strong> counts gate layers in the original circuit.
         {transpiled && (
           <> <strong className="font-medium text-ink">Transpiled depth</strong> counts layers after compiling for the target qubit layout.</>

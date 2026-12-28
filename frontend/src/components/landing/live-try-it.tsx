@@ -2,9 +2,18 @@
 
 import { useState } from "react";
 import { TransactionCard } from "@/components/brand/transaction-card";
+import { CardSwap } from "@/components/brand/card-swap";
+import { Caption, Headline, sectionTitle } from "@/components/landing/fx";
 import { demoCases } from "@/components/scoring/demo-cases";
 import { Button } from "@/components/ui/button";
+import { LANDING_SCENARIOS, scoreText } from "@/content/landing-scenarios";
 import { score, type PublishedRun, type ScoreResponse } from "@/lib/api";
+
+const testCards = LANDING_SCENARIOS.map((scenario) => ({
+  id: scenario.id,
+  label: scenario.title,
+  render: () => <TransactionCard {...scenario} />,
+}));
 
 export function LiveTryItSection({
   apiReachable,
@@ -52,61 +61,42 @@ export function LiveTryItSection({
   }
 
   return (
-    <section id="try-it" className="border-b border-rule bg-surface">
-      <div className="nc-rail nc-crosshair-row px-4 py-12 sm:px-8">
-        <span className="nc-crosshair-tl" aria-hidden="true" />
-        <span className="nc-crosshair-tr" aria-hidden="true" />
-
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-center">
-          <div>
-            <p className="nc-eyebrow text-accent mb-2">03 · Interactive scorer</p>
-            <h2 className="font-mono text-2xl font-medium tracking-tight text-ink m-0">
-              Try a live scoring call.
-            </h2>
-            <p className="mt-3 text-[13px] leading-[1.6] text-muted">
-              {activeRun
-                ? `Connected to published bundle ${activeRun.run_id}. Send a built-in synthetic vector through POST /api/score to inspect the live route.`
-                : apiReachable
-                  ? "Connected to the API in sample demo mode. Run a built-in demo input to inspect the stub routing trace."
-                  : "Start the API to try this live scoring preview."}
-            </p>
-
-            {apiReachable ? (
-              <div className="mt-5 flex flex-wrap gap-2.5">
-                {demoCases.map((example, idx) => (
-                  <Button
-                    key={example.label}
-                    variant={idx === 1 ? "primary" : "secondary"}
-                    size="md"
-                    ticks={idx === 1}
-                    disabled={busy}
-                    onClick={() => void runDemo(idx)}
-                  >
-                    {example.label}
-                  </Button>
-                ))}
-              </div>
-            ) : (
-              <div className="mt-5 border border-rule bg-terminal p-3.5 font-mono text-xs text-[#ffffff] rounded-none">
-                <div className="text-[#a4a7b5] mb-1"># Start the API and dashboard locally</div>
-                <code>make dev</code>
-              </div>
-            )}
-            {error && (
-              <p role="alert" className="mt-3 text-xs font-mono text-danger">
-                {error}
-              </p>
-            )}
-          </div>
-
-          <div>
-            {result ? (
+    <section id="try-it" className="scroll-mt-16 bg-sand py-28 lg:py-36">
+      <div className="nc-container grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+        <div>
+          <Caption className="!text-muted">Try it</Caption>
+          <Headline text="Send a payment through." className={sectionTitle} />
+          <p className="m-0 mt-6 max-w-md text-[17px] leading-relaxed text-muted">
+            {activeRun
+              ? "The model is running now. Pick a generated payment and it returns a live score. The cards show real test payments, including one it missed."
+              : apiReachable
+                ? "The API is in sample mode. Pick a generated payment to see the steps. The scores are placeholders."
+                : "Start the API to try this with the real model. Until then, look through these real test payments."}
+          </p>
+          {apiReachable ? (
+            <div className="mt-8 flex flex-wrap gap-3">
+              {demoCases.map((example, index) => (
+                <Button key={example.label} variant={index === 1 ? "primary" : "secondary"} disabled={busy} onClick={() => void runDemo(index)}>
+                  {example.label}
+                </Button>
+              ))}
+            </div>
+          ) : (
+            <pre className="m-0 mt-8 w-fit rounded-xl bg-panel px-5 py-4 font-mono text-[14px] text-on-panel"><code>make dev</code></pre>
+          )}
+          {busy && <p role="status" className="m-0 mt-4 text-[15px] text-muted">Scoring…</p>}
+          {error && <p role="alert" className="m-0 mt-4 text-[15px] text-danger">{error}</p>}
+          {result && <Button variant="ghost" size="sm" className="mt-5" onClick={() => setResult(null)}>Back to the test payments</Button>}
+        </div>
+        <div className="min-w-0" aria-live="polite">
+          {result ? (
               <TransactionCard
                 title={selectedLabel || "Scored transaction"}
-                cardLast4={selectedLabel.includes("borderline") ? "9047" : "4821"}
-                amountInr={42.5}
-                merchantCategory={result.mode === "live" ? "Live demo vector" : "Sample stub trace"}
-                timestamp={result.mode === "live" ? "Live scoring response" : "Sample response"}
+                reference={result.mode === "live" ? `Request ${result.request_id.slice(0, 10)}` : "Sample request"}
+                note="Generated input"
+                amount={42.5}
+                detail={result.mode === "live" ? `Final score ${scoreText(result.final_score)}` : undefined}
+                source={result.mode === "live" ? `Live model · ${result.bundle_id}` : "Sample response, not measured"}
                 classicalScore={result.classical.score}
                 bandStatus={
                   result.route === "quantum_rescored"
@@ -124,8 +114,6 @@ export function LiveTryItSection({
                 decision={result.decision}
                 route={result.route}
                 fallbackReason={result.fallback_reason}
-                illustrative={result.mode !== "live"}
-                bundleId={result.mode === "live" ? result.bundle_id : undefined}
                 tone={
                   result.route === "quantum_rescored"
                     ? "borderline"
@@ -137,16 +125,9 @@ export function LiveTryItSection({
                 }
                 compact
               />
-            ) : (
-              <div className="border border-dashed border-rule-strong bg-elevated p-8 text-center rounded-xs">
-                <p className="font-mono text-xs uppercase tracking-[0.1em] text-muted m-0">
-                  {apiReachable
-                    ? "Select a demo case to inspect its live transaction card and route trace."
-                    : "Start the API to try this — the trace card renders here once /api/score responds."}
-                </p>
-              </div>
-            )}
-          </div>
+          ) : (
+            <CardSwap items={testCards} width={430} />
+          )}
         </div>
       </div>
     </section>

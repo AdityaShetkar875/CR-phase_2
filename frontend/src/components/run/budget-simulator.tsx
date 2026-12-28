@@ -91,7 +91,7 @@ export function Simulator({ curves }: { curves: ReviewCurves }) {
           </Table>
         </TableScroll>
         <p className="muted text-xs mt-3 mb-0">
-          Estimated cost is the value of missed fraud plus the cost of false alerts, counting one dataset amount unit as ₹1. It is illustrative.
+          Estimated cost is the value of missed fraud plus the cost of false alerts, counting one dataset amount unit as ₹1. The cost per false alert is your assumption, so change it to match your team.
         </p>
       </Card>
       <PolicyCurveChart

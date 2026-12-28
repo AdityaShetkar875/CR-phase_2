@@ -31,7 +31,7 @@ function SamplePage() {
   return (
     <>
       <PageIntro
-        eyebrow="02 · Dataset splits"
+        eyebrow="Dataset splits"
         title="Datasets"
         description="Inspect sample class balance across chronological train, validation, and test partitions."
       />
@@ -106,6 +106,7 @@ function SamplePage() {
             </Card>
             <div className="lg:col-span-5">
               <BarChart
+                tone="risk"
                 title="Fraud by split"
                 description="Illustrative positive class counts."
                 data={dataset.splits.map((row) => ({ label: row.window, value: row.fraud }))}

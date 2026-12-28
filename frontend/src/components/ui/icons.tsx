@@ -93,3 +93,29 @@ export function AlertIcon(props: IconProps) {
     </svg>
   );
 }
+
+const workspaceGlyphs = {
+  overview: "M3 3h7v7H3zM14 3h7v4h-7zM14 11h7v10h-7zM3 14h7v7H3z",
+  data: "M5 6c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3",
+  reduction: "M4 4h16l-6 8v7l-4 2v-9z",
+  scoring: "M3 6h18v12H3zM3 10h18M6.5 14.5h4",
+  comparison: "M4 4h4v16H4zM10 9h4v11h-4zM16 6h4v14h-4z",
+  diagnostics: "M3 7h4M11 7h10M7 4.5h4v5H7zM3 17h8M15 17h6M11 14.5h4v5h-4zM18 7v10",
+  stream: "M3 12h4l3-7 4 14 3-7h4",
+  cases: "M8 5H5v15h14V5h-3M9 3h6v4H9zM8.5 13l2.3 2.3 4.7-5",
+  budget: "M4 7h9M17 7h3M4 17h3M11 17h9M13 4.5v5h4v-5zM7 14.5v5h4v-5z",
+  monitoring: "M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18",
+  roadmap: "M5 21V4h11l-1.5 3.5L16 11H5",
+  search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4",
+  home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z",
+} as const;
+
+export type WorkspaceIconName = keyof typeof workspaceGlyphs;
+
+export function WorkspaceIcon({ name, ...props }: IconProps & { name: WorkspaceIconName }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d={workspaceGlyphs[name]} />
+    </svg>
+  );
+}

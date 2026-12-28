@@ -17,6 +17,7 @@ import { ResourceState } from "@/components/common/resource-state";
 import {
   ConfusionGrid,
   KpiStrip,
+  QuickActions,
   MeterBar,
   PipelineFlow,
   SplitTimeline,
@@ -34,27 +35,27 @@ const pages: Record<Section, [string, string, string]> = {
   overview: [
     "Fraud detection workspace",
     "Review held-out cascade metrics, split coverage, and decision pathways for the selected published run.",
-    "01 · Published overview",
+    "Published overview",
   ],
   data: [
     "Datasets",
     "Inspect ULB class balance and chronological split provenance.",
-    "02 · Dataset splits",
+    "Dataset splits",
   ],
   reduction: [
     "Feature reduction",
     "Inspect the fitted transformation and the ordered circuit inputs.",
-    "03 · Projection",
+    "Projection",
   ],
   comparison: [
     "Model comparison",
     "Compare routing policies on the held-out ULB test split.",
-    "05 · Benchmark",
+    "Benchmark",
   ],
   diagnostics: [
     "Diagnostics",
     "Inspect measured circuit, kernel, and gradient results.",
-    "06 · Quantum diagnostics",
+    "Quantum diagnostics",
   ],
 };
 
@@ -69,8 +70,8 @@ export function PublishedPage({ section }: { section: Section }) {
         description={description}
         aside={
           section === "overview" ? (
-            <ButtonLink href="/scoring" variant="primary" size="sm" ticks>
-              Score a transaction →
+            <ButtonLink href="/scoring" variant="primary" size="sm">
+              Score a transaction
             </ButtonLink>
           ) : undefined
         }
@@ -85,7 +86,7 @@ export function PublishedPage({ section }: { section: Section }) {
         />
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3 border border-rule bg-surface px-4 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border border-rule bg-surface px-4 py-2.5 rounded-xs">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono text-xs">
               <span>
                 Run <strong className="text-ink">{data.run.run_id}</strong>
@@ -157,53 +158,44 @@ function Overview({ data }: { data: RunEvidence }) {
         ]}
       />
 
+      <QuickActions />
+
       <PipelineFlow
         steps={[
           {
-            code: "01 · INTAKE",
             title: "Chronological splits",
             summary: "Time-ordered ULB partitions validated against SHA-256 dataset & split manifests.",
             metricLabel: "Rows",
             metricValue: totalRows > 0 ? count.format(totalRows) : count.format(data.test_transactions),
             href: "/data",
-            tag: "Inspect →",
           },
           {
-            code: "02 · PCA",
             title: `${data.reducer.toUpperCase()} circuit projection`,
             summary: "Train-fold fitted linear projection compresses transaction signals for circuit encoding.",
             metricLabel: "Mapping",
             metricValue: `${data.run.feature_names.length} → ${data.qubits.length} qubits`,
             href: "/reduction",
-            tag: "Inspect →",
           },
           {
-            code: "03 · SCREEN",
             title: "XGBoost full stream",
             summary: "Screens 100% of charges in sub-millisecond time at a validation-calibrated FPR cap.",
             metricLabel: "Baseline AP",
             metricValue: classical ? classical.metrics.average_precision.toFixed(3) : "—",
             href: "/comparison",
-            tag: "Inspect →",
           },
           {
-            code: "04 · BAND GATE",
             title: "Uncertainty band",
             summary: "Only borderline validation scores enter Stage 2 under the selected budget.",
             metricLabel: "Routed",
             metricValue: policy ? percent.format(policy.test_routed_share) : "0%",
             href: "/scoring",
-            tag: "Inspect →",
-            active: true,
           },
           {
-            code: "05 · QSVM",
             title: "QSVM simulator & fallback",
             summary: "Statevector kernel similarity evaluates routed cases with deterministic classical fallback.",
             metricLabel: "Alignment",
             metricValue: data.kernel ? data.kernel.alignment.toFixed(3) : `${data.circuits.length} circuits`,
             href: "/diagnostics",
-            tag: "Inspect →",
           },
         ]}
       />
@@ -247,13 +239,13 @@ function Overview({ data }: { data: RunEvidence }) {
                   label="XGBoost-only average precision"
                   valueLabel={classical.metrics.average_precision.toFixed(4)}
                   fraction={classical.metrics.average_precision}
-                  tone="accent"
+                  tone="ok"
                 />
                 <MeterBar
                   label="Selected cascade average precision"
                   valueLabel={policy.metrics.average_precision.toFixed(4)}
                   fraction={policy.metrics.average_precision}
-                  tone="ok"
+                  tone="warn"
                 />
               </div>
             )}
@@ -318,11 +310,11 @@ function Dataset({ data }: { data: RunEvidence }) {
       <Card className="overflow-wrap">
         <CardTitle className="mb-3">ULB credit card fraud dataset</CardTitle>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="border border-rule bg-elevated p-3">
+          <div className="border border-rule bg-elevated p-3 rounded-xs">
             <div className="nc-eyebrow text-muted mb-1">Dataset SHA-256</div>
             <code className="font-mono text-[11.5px] text-ink break-all">{data.run.dataset_sha256}</code>
           </div>
-          <div className="border border-rule bg-elevated p-3">
+          <div className="border border-rule bg-elevated p-3 rounded-xs">
             <div className="nc-eyebrow text-muted mb-1">Split manifest SHA-256</div>
             <code className="font-mono text-[11.5px] text-ink break-all">
               {data.run.split_manifest_sha256}
@@ -349,7 +341,7 @@ function Dataset({ data }: { data: RunEvidence }) {
           </Card>
           <div className="lg:col-span-5">
             <BarChart
-              title="Fraud by split"
+              tone="risk" title="Fraud by split"
               description="Recorded fraud counts in the frozen split manifest."
               data={data.splits.map((row) => ({ label: row.window, value: row.fraud_transactions }))}
             />
@@ -400,7 +392,7 @@ function Reduction({ data }: { data: RunEvidence }) {
       />
 
       <Card>
-        <div className="grid grid-cols-1 gap-px border border-rule bg-rule md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-px border border-rule bg-rule md:grid-cols-3 rounded-sm overflow-hidden">
           <div className="bg-elevated p-4">
             <div className="nc-eyebrow text-muted">Stage 1 · Full vector</div>
             <div className="mt-1 font-mono text-lg font-medium text-ink">
@@ -639,7 +631,7 @@ function Comparison({ data }: { data: RunEvidence }) {
         />
         <p className="muted run-guidance text-xs mb-0">
           Fraud recall and reviews use frozen thresholds. ROC recall evaluates ranking at the stated
-          FPR cap. Reference cost uses the illustrative INR scenario.
+          FPR cap. Reference cost adds the amount of missed fraud to ₹35 for each false alert, counting one dataset amount unit as ₹1.
         </p>
       </Card>
 
@@ -698,7 +690,7 @@ function Diagnostics({ data }: { data: RunEvidence }) {
         <legend className="nc-eyebrow text-muted px-1">Diagnostic view</legend>
         {["Circuits", "Kernel", "HQNN", "Noise"].map((name) => (
           <label
-            className="inline-flex flex-row items-center gap-2 border border-rule bg-elevated px-3 py-1.5 text-xs font-mono cursor-pointer hover:border-rule-strong has-[:checked]:border-accent has-[:checked]:bg-wash has-[:checked]:text-accent"
+            className="nc-option"
             key={name}
           >
             <input
@@ -822,7 +814,7 @@ function Diagnostics({ data }: { data: RunEvidence }) {
               </div>
               <div className="lg:col-span-5 space-y-4">
                 <BarChart
-                  title="Kernel concentration"
+                  tone="quantum" title="Kernel concentration"
                   description="Spread of similarity scores between different transactions, by qubit count. A smaller variance means the scores are closer together."
                   data={data.kernel.concentration}
                 />
@@ -846,7 +838,7 @@ function Diagnostics({ data }: { data: RunEvidence }) {
       {topic === "HQNN" &&
         (data.hqnn_gradients.length ? (
           <BarChart
-            title="Gradient variance"
+            tone="quantum" title="Gradient variance"
             description="Measured HQNN gradient variance by layer for the published seed and weighted BCE."
             data={data.hqnn_gradients}
           />
@@ -903,7 +895,7 @@ function Diagnostics({ data }: { data: RunEvidence }) {
               </Card>
               <div className="lg:col-span-5">
                 <BarChart
-                  title="Kernel error from finite shots"
+                  tone="quantum" title="Kernel error from finite shots"
                   description="Difference from ideal kernel similarities at each shot count. Lower is closer to ideal. Values average three simulator seeds with zero depolarization."
                   data={data.noise.scenarios
                     .filter((row) => row.depolarization === 0)

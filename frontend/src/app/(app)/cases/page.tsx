@@ -49,7 +49,7 @@ export default function CasesPage() {
   return (
     <>
       <PageIntro
-        eyebrow="08 · Analyst desk"
+        eyebrow="Analyst desk"
         title="Fraud case queue"
         description="Flagged transactions open a case here, highest risk first. Inspect the evidence, record a decision, and download the report."
       />
@@ -259,7 +259,7 @@ function CaseDetail({ item, cases }: { item: FraudCase; cases: FraudCase[] }) {
       <TransactionVerdict item={toItem(item)} saved={item.verdict} context={context} />
       <SavedNotes />
       <Card><ScoreTrace result={item.result} /></Card>
-      <Link href="/budget" className="text-xs text-accent">See how review capacity affects the frauds you catch →</Link>
+      <Link href="/budget" className="text-xs text-accent">See how review capacity affects the frauds you catch</Link>
     </>
   );
 }

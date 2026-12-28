@@ -19,13 +19,7 @@ export function useThemeMode(): ThemeMode {
   return useSyncExternalStore(subscribeTheme, readDomTheme, () => "light");
 }
 
-export function ThemeToggle({
-  className,
-  inverted = false,
-}: {
-  className?: string;
-  inverted?: boolean;
-}) {
+export function ThemeToggle({ className }: { className?: string }) {
   const theme = useThemeMode();
   const nextTheme: ThemeMode = theme === "dark" ? "light" : "dark";
 
@@ -36,19 +30,15 @@ export function ThemeToggle({
       aria-label={`Switch to ${nextTheme} theme`}
       title={`Switch to ${nextTheme} theme`}
       className={cn(
-        "inline-flex h-9 items-center gap-1.5 rounded-xs border px-2.5 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors",
-        inverted
-          ? "border-white/20 bg-white/5 text-[#edf4f5] hover:border-accent/60 hover:bg-white/10"
-          : "border-rule-strong bg-surface text-ink hover:border-accent hover:bg-elevated",
+        "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rule-strong bg-surface text-ink transition-colors duration-300 hover:border-ink/40",
         className,
       )}
     >
       {theme === "dark" ? (
-        <SunIcon className="h-3.5 w-3.5 text-accent" />
+        <SunIcon className="h-4 w-4" />
       ) : (
-        <MoonIcon className="h-3.5 w-3.5 text-accent" />
+        <MoonIcon className="h-4 w-4" />
       )}
-      <span className="hidden sm:inline">{theme === "dark" ? "Light" : "Dark"}</span>
     </button>
   );
 }

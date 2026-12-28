@@ -85,7 +85,7 @@ export function TransactionVerdict({ item, saved, context }: { item: ChatItem; s
 export function InspectedVerdict({ item }: { item: ScoredItem }) {
   const verdict = useVerdict(item);
   return (
-    <section aria-label={`Verdict for ${item.ref}`} aria-live="polite" className="mb-5 border border-rule bg-elevated p-4">
+    <section aria-label={`Verdict for ${item.ref}`} aria-live="polite" className="mb-5 border border-rule bg-elevated p-4 rounded-xs">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <CardTitle>Verdict for {item.ref}</CardTitle>
         {verdict && <ActionBadge verdict={verdict} />}
@@ -218,7 +218,7 @@ function SummaryBody({ summary }: { summary: BatchSummary }) {
   return (
     <div className="grid gap-4 text-sm">
       <p className="m-0">{summary.overview}</p>
-      <dl className="m-0 grid grid-cols-1 gap-px border border-rule bg-rule sm:grid-cols-2">
+      <dl className="m-0 grid grid-cols-1 gap-px border border-rule bg-rule sm:grid-cols-2 rounded-sm overflow-hidden">
         {facts.map(([name, value]) => (
           <div key={name} className="bg-surface p-3">
             <dt className="text-xs text-muted">{name}</dt>

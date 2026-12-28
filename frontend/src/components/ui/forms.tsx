@@ -2,11 +2,11 @@ import type { ComponentProps } from "react";
 import { cn } from "./utils";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
-  return <input className={cn("rounded-xs border border-rule-strong bg-elevated px-2.5 py-2 text-[13px] text-ink", className)} {...props} />;
+  return <input className={cn("rounded-xs border border-rule-strong bg-elevated px-2.5 py-2 text-[14px] text-ink", className)} {...props} />;
 }
 
 export function Select({ className, ...props }: ComponentProps<"select">) {
-  return <select className={cn("rounded-xs border border-rule-strong bg-elevated px-2.5 py-2 text-[13px] text-ink", className)} {...props} />;
+  return <select className={cn("rounded-xs border border-rule-strong bg-elevated px-2.5 py-2 text-[14px] text-ink", className)} {...props} />;
 }
 
 export function Switch({
@@ -27,7 +27,7 @@ export function Switch({
       role="switch"
       aria-checked={checked}
       onClick={() => onCheckedChange(!checked)}
-      className="inline-flex items-center gap-2 text-[13px] font-medium text-ink"
+      className="inline-flex items-center gap-2 text-[14px] font-medium text-ink"
     >
       <span
         aria-hidden="true"

@@ -13,10 +13,12 @@ test("landing page renders hero, card-swap controls, reduced motion, and navigat
   await pauseBtn.click();
   await expect(page.getByRole("button", { name: "Play card rotation" })).toBeVisible();
 
-  // Synthetic illustrative card notice is visible
-  await expect(page.getByText("Illustrative transaction, not measured").first()).toBeVisible();
+  // The cards show real test payments
+  await expect(page.getByText("ULB test, seed 42").first()).toBeVisible();
+  await expect(page.getByText(/illustrative/i)).toHaveCount(0);
 
-  // Open dashboard navigates to /overview
+  // The header hides while scrolling down and returns at the top. Open dashboard goes to /overview
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.getByRole("link", { name: "Open dashboard" }).first().click();
   await expect(page).toHaveURL(/\/overview$/);
   await expect(page.getByRole("heading", { level: 1, name: "Fraud detection workspace" })).toBeVisible();
@@ -37,7 +39,8 @@ for (const [path, heading, evidence] of [
   ["/diagnostics", "Diagnostics", "Circuit register"],
   ["/roadmap", "Development roadmap", "Foundation and scaffold"],
 ]) {
-  test(`shows ${path} with placeholder labels`, async ({ page }) => {
+  test(`shows ${path} with placeholder labels when no run is published`, async ({ page }) => {
+    await page.route("**/api/runs/active", (route) => route.fulfill({ status: 404, json: { code: "run_missing", message: "The requested run is unavailable.", request_id: "none" } }));
     await page.goto(path);
     await page.waitForLoadState("networkidle");
     const sourceSelect = page.getByRole("combobox", { name: "Data source", exact: true });
@@ -122,6 +125,15 @@ test("keyboard navigation stays usable on mobile with reduced motion", async ({ 
   expect(horizontalOverflow).toBe(false);
 });
 
+test("never shows placeholder figures by default", async ({ page }) => {
+  await page.route("**/api/**", (route) => route.abort());
+  for (const path of ["/overview", "/comparison", "/diagnostics", "/scoring"]) {
+    await page.goto(path);
+    await expect(page.getByRole("combobox", { name: "Data source", exact: true })).toHaveValue("live");
+    await expect(page.getByText("Placeholder data", { exact: true })).toHaveCount(0);
+  }
+});
+
 test("API-down fallback renders gracefully on landing page", async ({ page }) => {
   await page.route("**/health", (route) => route.abort());
   await page.route("**/api/**", (route) => route.abort());
@@ -198,5 +210,31 @@ test.describe("published run", () => {
     );
     await page.getByRole("button", { name: "Score transaction" }).click();
     await expect(page.getByText("Quantum stage timed out. Applied the classical threshold.")).toBeVisible();
+  });
+
+  test("streams an uploaded CSV through the live model", async ({ page }) => {
+    await page.route("**/api/assistant/**", (route) => route.abort());
+    await page.goto("/stream");
+    const names = [...Array.from({ length: 28 }, (_, index) => `V${index + 1}`), "Amount"];
+    const csv = (rows: number, columns = names) =>
+      [columns.join(","), ...Array.from({ length: rows }, (_, row) => columns.map((name) => (name === "Amount" ? row + 1 : 0)).join(","))].join("\n");
+    const upload = (name: string, text: string) =>
+      page.getByLabel("Stream your own CSV").setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(text) });
+
+    await upload("long.csv", csv(150));
+    await expect(page.getByText("Streaming the first 100 transactions from long.csv.")).toBeVisible();
+    await upload("broken.csv", csv(2, names.slice(1)));
+    await expect(page.getByRole("alert").filter({ hasText: "broken.csv was not loaded. The CSV is missing these columns: V1." })).toBeVisible();
+
+    await upload("mine.csv", csv(3));
+    await expect(page.getByText("Streaming 3 transactions from mine.csv.")).toBeVisible();
+    await page.getByLabel("Speed").selectOption("Fast");
+    const sent = page.waitForRequest((request) => request.url().endsWith("/api/score"));
+    await page.getByRole("button", { name: "Start stream" }).click();
+    expect((await sent).postDataJSON().transaction.Amount).toBe(1);
+    await expect(page.getByText("Stream complete")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "CSV line 4" })).toBeVisible();
+    await page.getByRole("button", { name: "Use demo transactions" }).click();
+    await expect(page.getByText(/^Using 50 demo transactions/)).toBeVisible();
   });
 });

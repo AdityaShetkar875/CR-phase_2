@@ -10,7 +10,10 @@ import {
 } from "@/components/brand/card-swap";
 import { TransactionCard } from "@/components/brand/transaction-card";
 import { Navigation, ThemeToggle } from "@/components/layout/navigation";
-import { LANDING_SCENARIOS } from "@/content/landing-scenarios";
+import { LANDING_SCENARIOS, landingEvidence, testPayments } from "@/content/landing-scenarios";
+import curves from "@/content/review-curves-ulb.json";
+import recording from "@/content/stream-recording.json";
+import { driftReference, exampleDrift } from "@/lib/drift";
 import { count, inr, percent, smallPercent } from "@/lib/format";
 import { applyTheme } from "@/lib/theme";
 
@@ -48,44 +51,42 @@ describe("card-swap state helpers", () => {
 });
 
 describe("landing scenarios & TransactionCard", () => {
-  it("marks every scenario illustrative and uses product route vocabulary", () => {
+  it("shows real test payments on both routes, with a false alert and a missed fraud", () => {
     expect(LANDING_SCENARIOS).toHaveLength(5);
-    const routes = new Set(LANDING_SCENARIOS.map((s) => s.route));
-    expect(routes).toEqual(new Set(["classical_only", "quantum_rescored", "classical_fallback"]));
-    for (const scenario of LANDING_SCENARIOS) {
-      expect(scenario.illustrative).toBe(true);
-      expect(scenario.cardholder).toBe("SYNTHETIC CARDHOLDER");
+    expect(new Set(LANDING_SCENARIOS.map((s) => s.route))).toEqual(new Set(["classical_only", "quantum_rescored"]));
+    const { false_alert: falseAlert, missed } = testPayments;
+    expect([falseAlert.fraud, falseAlert.decision]).toEqual([false, "review"]);
+    expect([missed.fraud, missed.decision]).toEqual([true, "clear"]);
+    for (const payment of Object.values(testPayments)) {
+      expect(payment.decision).toBe(payment.final >= payment.threshold ? "review" : "clear");
     }
   });
 
-  it("renders classical_only, quantum_rescored, and classical_fallback cards", () => {
-    for (const scenario of LANDING_SCENARIOS.slice(0, 4)) {
-      const { unmount } = render(
-        <TransactionCard
-          title={scenario.title}
-          cardLast4={scenario.cardLast4}
-          cardholder={scenario.cardholder}
-          amountInr={scenario.amountInr}
-          merchantCategory={scenario.merchantCategory}
-          timestamp={scenario.timestamp}
-          classicalScore={scenario.classicalScore}
-          bandStatus={scenario.bandStatus}
-          quantumScore={scenario.quantumScore}
-          quantumStatus={scenario.quantumStatus}
-          decision={scenario.decision}
-          route={scenario.route}
-          fallbackReason={scenario.fallbackReason}
-          illustrative={scenario.illustrative}
-          tone={scenario.tone}
-        />,
-      );
-      expect(screen.getByText("Illustrative transaction, not measured")).toBeTruthy();
+  it("matches the recorded stream, review curve and drift check", () => {
+    const { band, budget, csv, drift, stream } = landingEvidence;
+    for (const row of stream) {
+      const { transaction, result } = recording.entries[row.number - 1];
+      expect([row.amount, row.final, row.decision, row.route]).toEqual([transaction.Amount, result.final_score, result.decision, result.route]);
+    }
+    expect(csv.map((row) => row[3])).toEqual(recording.entries.slice(0, 4).map(({ transaction }) => transaction.Amount));
+    const curve = curves.runs.find(({ seed }) => seed === landingEvidence.seed)!.hybrid;
+    expect([budget.frauds, budget.reviews, budget.caught]).toEqual([curves.test_fraud, curve.frozen_reviews, curve.frozen_caught]);
+    for (const [reviews, caught] of budget.points) expect(caught).toBe(curve.caught[curves.budgets.indexOf(reviews)]);
+    expect(band.below + band.inside + band.above).toBe(curves.test_transactions);
+    const shifted = driftReference.examples.findIndex(({ name }) => name === "ULB test with V14 shifted");
+    const [name, psi] = drift[0];
+    expect(exampleDrift(shifted).scores.find((item) => item.name === name)?.psi).toBeCloseTo(Number(psi), 1);
+  });
+
+  it("renders the payment, outcome and source on each card", () => {
+    for (const { id, ...scenario } of LANDING_SCENARIOS) {
+      const { unmount } = render(<TransactionCard key={id} {...scenario} />);
+      for (const text of [scenario.reference, scenario.note, "ULB test, seed 42"]) expect(screen.getByText(text)).toBeTruthy();
       expect(screen.getByText(new RegExp(scenario.route))).toBeTruthy();
-      if (scenario.fallbackReason) {
-        expect(screen.getByText(new RegExp(scenario.fallbackReason))).toBeTruthy();
-      }
       unmount();
     }
+    render(<TransactionCard {...LANDING_SCENARIOS[4]} route="classical_fallback" fallbackReason="quantum_timeout" />);
+    expect(screen.getByText(/quantum_timeout/)).toBeTruthy();
   });
 });
 

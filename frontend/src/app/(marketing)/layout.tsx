@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Footer } from "@/components/landing/footer";
+import { ScrollProgress } from "@/components/landing/fx";
+import { Loader } from "@/components/landing/loader";
 import { MarketingNav } from "@/components/landing/marketing-nav";
 
 export const metadata: Metadata = {
@@ -11,14 +14,18 @@ export const metadata: Metadata = {
 
 export default function MarketingLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-col bg-canvas text-ink">
+    <div className="bg-canvas text-ink">
+      <noscript><style>{".nc-loader{display:none}"}</style></noscript>
       <a className="skip" href="#landing-content">
         Skip to content
       </a>
+      <Loader />
       <MarketingNav />
-      <main id="landing-content" tabIndex={-1} className="flex-1 outline-none">
+      <main id="landing-content" tabIndex={-1} className="relative z-10 rounded-b-[28px] bg-canvas outline-none">
         {children}
       </main>
+      <Footer />
+      <ScrollProgress />
     </div>
   );
 }

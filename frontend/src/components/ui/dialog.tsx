@@ -48,7 +48,7 @@ export function Sheet({
             type="button"
             onClick={onClose}
             aria-label="Close navigation"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-xs border border-rule text-muted hover:text-ink"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule-strong text-muted hover:text-ink"
           >
             <CloseIcon className="h-4 w-4" />
           </button>

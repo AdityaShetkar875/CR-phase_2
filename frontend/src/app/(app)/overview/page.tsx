@@ -3,7 +3,7 @@
 import { useEvidenceSource } from "@/components/common/evidence-source";
 import { PageIntro } from "@/components/common/page-intro";
 import { ResourceState } from "@/components/common/resource-state";
-import { KpiStrip, PipelineFlow } from "@/components/dashboard/primitives";
+import { KpiStrip, PipelineFlow, QuickActions } from "@/components/dashboard/primitives";
 import { PublishedPage } from "@/components/run/published";
 import { ModelBadge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
@@ -36,13 +36,13 @@ function SamplePage() {
   return (
     <>
       <PageIntro
-        eyebrow="01 · Workspace overview"
+        eyebrow="Workspace overview"
         title="Fraud detection workspace"
         description="Inspect the two-stage classical-quantum cascade end to end: chronological splits, PCA qubit projection, selective band gating, and analyst review cost."
         aside={
           <div className="flex flex-wrap gap-2">
-            <ButtonLink href="/scoring" variant="primary" size="sm" ticks>
-              Score a transaction →
+            <ButtonLink href="/scoring" variant="primary" size="sm">
+              Score a transaction
             </ButtonLink>
           </div>
         }
@@ -85,53 +85,44 @@ function SamplePage() {
         />
       )}
 
+      <QuickActions />
+
       <PipelineFlow
         steps={[
           {
-            code: "01 · INTAKE",
             title: "Chronological splits",
             summary: "Time-ordered partitions keep training, validation, and held-out windows separate.",
             metricLabel: "Splits",
             metricValue: rows ? `${rows.length} windows · ${count.format(totalRows ?? 0)}` : "3 windows",
             href: "/data",
-            tag: "Inspect →",
           },
           {
-            code: "02 · PCA",
             title: "PCA circuit projection",
             summary: "PCA fitted on training data projects transaction vectors into ordered qubit angles.",
             metricLabel: "Dimensions",
             metricValue: red ? `${red.input_dimensions} → ${red.output_dimensions} qubits` : "29 → 8",
             href: "/reduction",
-            tag: "Inspect →",
           },
           {
-            code: "03 · SCREEN",
             title: "XGBoost screening",
             summary: "Every transaction receives a fast calibrated fraud score and Clear/Review check.",
             metricLabel: "Baseline AP",
             metricValue: classical ? classical.pr_auc.toFixed(3) : "—",
             href: "/comparison",
-            tag: "Inspect →",
           },
           {
-            code: "04 · BAND GATE",
             title: "Uncertain band routing",
             summary: "Clear low-risk and extreme high-risk charges exit immediately; borderline cases route.",
             metricLabel: "Routes",
             metricValue: "3 outcomes",
             href: "/scoring",
-            tag: "Inspect →",
-            active: true,
           },
           {
-            code: "05 · QSVM",
             title: "QSVM simulator & policy",
             summary: "Kernel similarity re-scores routed cases on an exact simulator with timeout fallback.",
             metricLabel: "Circuits",
             metricValue: circuits.data ? `${circuits.data.data.circuits.length} maps` : "Angle QSVM",
             href: "/diagnostics",
-            tag: "Inspect →",
           },
         ]}
       />
@@ -154,9 +145,9 @@ function SamplePage() {
               `quantum_rescored`, or `classical_fallback`), stage latencies, and review recommendation.
             </p>
           </div>
-          <div className="grid grid-cols-1 gap-px border border-rule bg-rule sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-px border border-rule bg-rule sm:grid-cols-3 rounded-sm overflow-hidden">
             <div className="bg-elevated p-3">
-              <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+              <div className="font-sans text-[11px] uppercase tracking-[0.06em] text-muted">
                 Route 1
               </div>
               <div className="mt-1 font-mono text-xs font-medium text-ink">classical_only</div>
@@ -165,7 +156,7 @@ function SamplePage() {
               </p>
             </div>
             <div className="bg-elevated p-3">
-              <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-accent">
+              <div className="font-sans text-[11px] uppercase tracking-[0.06em] text-accent">
                 Route 2
               </div>
               <div className="mt-1 font-mono text-xs font-medium text-ink">quantum_rescored</div>
@@ -174,7 +165,7 @@ function SamplePage() {
               </p>
             </div>
             <div className="bg-elevated p-3">
-              <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-warn">
+              <div className="font-sans text-[11px] uppercase tracking-[0.06em] text-warn">
                 Route 3
               </div>
               <div className="mt-1 font-mono text-xs font-medium text-ink">classical_fallback</div>
@@ -188,11 +179,11 @@ function SamplePage() {
         <Card className="lg:col-span-5 space-y-3.5">
           <div>
             <span className="nc-eyebrow text-muted">Research discipline</span>
-            <h2 className="mt-1 font-sans text-[15px] font-medium text-ink">
+            <h2 className="mt-1 nc-display text-[1.35rem] text-ink">
               How to interpret this benchmark
             </h2>
           </div>
-          <ul className="m-0 list-none space-y-3 p-0 text-[13px] text-muted">
+          <ul className="m-0 list-none space-y-3 p-0 text-[14px] text-muted">
             <li className="border-l-2 border-accent pl-3">
               <strong className="block text-ink font-medium">Measured honesty over hype</strong>
               Sample mode above uses stub artifacts; switch Data source to Published runs whenever

@@ -43,7 +43,7 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-mono text-sm font-medium uppercase tracking-[0.12em] text-ink m-0">
+        <h2 className="font-sans text-sm font-medium uppercase tracking-[0.06em] text-ink m-0">
           Scoring trace
         </h2>
         <Badge tone={result.decision === "review" ? "danger" : "ok"}>
@@ -53,10 +53,8 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
 
       <TransactionCard
         title={result.mode === "live" ? "Live scoring trace" : "Sample scoring trace"}
-        cardLast4={result.request_id ? result.request_id.slice(-4).toUpperCase() : "0001"}
-        cardholder={result.mode === "live" ? "LIVE SCORING REQUEST" : "SYNTHETIC TRACE PAYLOAD"}
-        merchantCategory={result.mode === "live" ? "Published bundle evaluation" : "Sample stub mode"}
-        timestamp={result.request_id ? `Req ${result.request_id.slice(0, 10)}` : "Sample request"}
+        reference={result.request_id ? `Request ${result.request_id.slice(0, 10)}` : "Sample request"}
+        source={result.mode === "live" ? `Live model · ${result.bundle_id}` : "Sample response, not measured"}
         classicalScore={classicalScore}
         bandStatus={
           route === "quantum_rescored"
@@ -78,8 +76,6 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
         decision={result.decision}
         route={route}
         fallbackReason={result.fallback_reason}
-        illustrative={result.mode !== "live"}
-        bundleId={result.mode === "live" ? result.bundle_id : undefined}
         tone={
           route === "quantum_rescored"
             ? "borderline"
@@ -93,7 +89,7 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
         className="max-w-lg"
       />
 
-      <div className="border border-rule bg-elevated p-4 space-y-3">
+      <div className="border border-rule bg-elevated p-4 space-y-3 rounded-xs">
         <p className="m-0 text-sm">
           <strong>{result.decision === "review" ? "Send to review" : "Clear"}</strong>
           {" · "}
@@ -119,24 +115,24 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
         </dl>
 
         <div className="pt-2 border-t border-rule">
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted mb-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-sans text-[11.5px] uppercase tracking-[0.08em] text-muted mb-2">
             <span>Score axis (0% – 100%)</span>
             <span className="flex flex-wrap gap-3 normal-case tracking-normal">
-              <span>● Classical {percent.format(classicalScore)}</span>
-              {quantumScore != null && <span>◆ Quantum {percent.format(quantumScore)}</span>}
-              <span>■ Final {percent.format(result.final_score)}</span>
+              <span><span aria-hidden="true" className="text-[var(--nc-model-classical)]">●</span> Classical {percent.format(classicalScore)}</span>
+              {quantumScore != null && <span><span aria-hidden="true" className="text-[var(--nc-model-quantum)]">◆</span> Quantum {percent.format(quantumScore)}</span>}
+              <span><span aria-hidden="true" className="text-[var(--nc-model-cascade)]">■</span> Final {percent.format(result.final_score)}</span>
             </span>
           </div>
           <div
             role="img"
             aria-label={`Score axis showing final score ${percent.format(result.final_score)}${threshold !== null ? ` against ${percent.format(threshold)} threshold` : ""}`}
-            className="relative h-6 border border-rule bg-surface overflow-hidden"
+            className="relative h-6 border border-rule bg-surface overflow-hidden rounded-xs"
           >
             {threshold !== null && (
               <div
                 title={`Threshold: ${percent.format(threshold)}`}
                 style={{ left: `${clampPct(threshold)}%` }}
-                className="absolute inset-y-0 w-0.5 bg-warn z-10"
+                className="absolute inset-y-0 w-0.5 bg-[var(--nc-risk)] z-10"
               />
             )}
             <div
@@ -204,7 +200,7 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
                 <div className="h-1 w-full bg-elevated overflow-hidden">
                   <div
                     style={{ width: `${Math.max(4, Math.min(100, (stage.latency_ms / maxLatency) * 100))}%` }}
-                    className="h-full bg-accent/70"
+                    className="h-full bg-[var(--nc-model-classical)]"
                   />
                 </div>
               )}
@@ -217,7 +213,7 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
       {result.mode === "live" && route === "quantum_rescored" && (
         <p className="run-guidance text-xs">
           <Link href="/diagnostics" className="font-mono text-accent underline underline-offset-4">
-            Inspect the QSVM circuit diagnostics →
+            Inspect the QSVM circuit diagnostics
           </Link>
         </p>
       )}
@@ -225,7 +221,7 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
       {result.mode === "live" && (
         <div className="space-y-4 border-t border-rule pt-4">
           <div>
-            <h2 className="font-mono text-[11px] font-normal uppercase tracking-[0.16em] text-ink m-0 mb-1">
+            <h2 className="font-sans text-[11px] font-normal uppercase tracking-[0.06em] text-ink m-0 mb-1">
               Classical feature contributions
             </h2>
             {result.evidence?.shap?.length ? (
@@ -233,7 +229,7 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
                 <p className="muted text-xs mb-0">
                   Largest TreeSHAP contributions to the raw XGBoost margin, before calibration.
                 </p>
-                <div className="space-y-2 border border-rule bg-elevated p-3">
+                <div className="space-y-2 border border-rule bg-elevated p-3 rounded-xs">
                   {result.evidence.shap.slice(0, 6).map((item) => (
                     <MeterBar
                       key={item.feature}
@@ -262,14 +258,14 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
           {supportingMatches.length > 0 && (
             <div className="space-y-3">
               <div>
-                <h2 className="font-mono text-[11px] font-normal uppercase tracking-[0.16em] text-ink m-0 mb-1">
+                <h2 className="font-sans text-[11px] font-normal uppercase tracking-[0.06em] text-ink m-0 mb-1">
                   Nearest QSVM support matches
                 </h2>
                 <p className="muted text-xs m-0">
                   Similarity only. Individual transaction values are withheld.
                 </p>
               </div>
-              <div className="space-y-2 border border-rule bg-elevated p-3">
+              <div className="space-y-2 border border-rule bg-elevated p-3 rounded-xs">
                 {supportingMatches.map((value, index) => (
                   <MeterBar
                     key={index}
