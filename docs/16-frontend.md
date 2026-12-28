@@ -24,11 +24,23 @@ Browser calls use the same-origin Next.js rewrite via `BACKEND_URL` (`/api/*`). 
 - **Tokens and themes**: `src/app/globals.css` defines CSS custom properties (`--nc-*`) mapped into Tailwind CSS v4 `@theme inline` for both **light** (default, `#ffffff`/`#f7f7f9`/`#1b1c20` with obsidian-cobalt dithered hero/CTA bands and `#1745f0` accent) and **dark** (`#05060a`/`#0b0c0e`/`#6b8eff`) themes. An inline pre-hydration script in `src/app/layout.tsx` sets `data-theme` before first paint to prevent theme flashes.
 - **Typography**: Self-hosted **Geist Serif** (`geist/font/serif`) for the landing hero display headline, **Inter** (`@fontsource/inter@5.3.0`) for `13px`–`14px` body copy and buttons, and **Geist Mono** (`geist@1.9.2`) for section/workspace headings, `11px` tracked eyebrows (`0.16em`), SHA-256 hashes, and `tabular-nums` on all numeric metrics and tables.
 - **UI primitives (`src/components/ui/` & `src/components/dashboard/`)**: Token-themed `Button`, `Badge`, `ModelBadge` (pairing geometric shapes with color), `Card`, `Tabs`, `Table` / `TableScroll`, `Skeleton`, `Sheet`, `Tooltip`, form controls, plus `KpiStrip`, `PipelineFlow`, `SplitTimeline`, `ConfusionGrid`, and `MeterBar` powering the grouped workspace shell and split scoring workbench.
+- **Landing hero**: `src/components/landing/hero-section.tsx` and `hero.css` part the headline around the card on scroll. It uses self-hosted Space Grotesk and Instrument Serif, and its figures are the seed-42 cascade results on the held-out ULB test. Reduced motion shows the final layout.
 - **Brand components (`src/components/brand/`)**: Original Needlecast SVG mark (`mark.tsx`), synthetic payment-card trace view (`transaction-card.tsx`), and 3D perspective `CardSwap` hero stack (`card-swap.tsx`) with `Pause/Play`, keyboard promotion, and `prefers-reduced-motion` static stack fallback.
 - **Charts**: ECharts renders through a client-only wrapper (`src/components/charts/charts.tsx`) themed dynamically from `src/lib/chart-theme.ts`. Each chart includes an accessible data table and retains the `UnavailableChart` fallback when chart packages are absent.
 - **Placeholder data notice**: Pages show published results by default. Sample demo mode is offered only when no run is published, and displays a persistent **Placeholder data** banner across all dashboard views.
 
 See [the UI design guide](ui/DESIGN.md), [reference analysis](ui/REFERENCE_ANALYSIS.md), [developer guide](21-developer-guide.md), and [placeholder data policy](stub-data-policy.md).
+
+## Standards
+
+The Standards page compares Needlecast with ISO/IEC TS 4213, 23894, 42001, and 27001. It is a self-assessment, not a certification. The wording is in `src/content/standards.json`. Update it when a gap closes or the team approves the policy.
+
+The results in `src/content/standards-evidence.json` come from the saved models. Recreate them after changing a model:
+
+```bash
+PYTHONPATH=.:ml/src python scripts/export_standards_evidence.py datasets/creditcard.csv \
+  artifacts/ulb-2013-kaggle-v3-splits.json artifacts/m07-ulb-cascade-v1/report.json
+```
 
 ## Analyst desk
 

@@ -1,13 +1,13 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { CasesArt, RecheckArt, ScreenArt, UploadArt } from "@/components/landing/art";
+import { CasesArt, FirstScoreArt, RecheckArt, UploadArt } from "@/components/landing/art";
 import { afterFonts, Caption, gsap, Headline, playOnScroll, playPanel, prefersReducedMotion, ScrollTrigger, sectionTitle } from "@/components/landing/fx";
 import { cn } from "@/components/ui/utils";
 
 const steps = [
   { title: "Bring in payments", body: "Enter one payment, upload a CSV or start the live stream. Each file is checked before anything is scored.", Art: UploadArt },
-  { title: "Get a first score", body: "XGBoost scores the payment and lists the features that mattered most.", Art: ScreenArt },
+  { title: "Get a first score", body: "XGBoost scores the payment and lists the features that mattered most.", Art: FirstScoreArt },
   { title: "Re-check the close calls", body: "Scores in the uncertain range go to the quantum model. If it takes too long, the first model's decision stands.", Art: RecheckArt },
   { title: "Decide with the evidence", body: "Flagged payments open a case. The analyst reads the reasons, asks questions and records a decision.", Art: CasesArt },
 ];

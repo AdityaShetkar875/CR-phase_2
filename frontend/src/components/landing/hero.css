@@ -1,0 +1,116 @@
+/* Landing hero. The headline halves meet behind the card and part as you scroll. */
+.pg-hero {
+  --k: 0; --mx: 0; --my: 0;
+  --hero-bg: #efebfd; --hero-ink: #17083a; --hero-muted: #564b74;
+  --glow-a: rgba(190, 160, 255, .55); --glow-b: rgba(236, 160, 235, .45);
+  --glass: rgba(255, 255, 255, .62); --glass-line: rgba(255, 255, 255, .75);
+  --score: #08753f;
+  --ch: min(32vw, 54vh); --cw: calc(var(--ch) * .625); --fs: clamp(1.8rem, min(7.6vw, 15vh), 9rem);
+  --hero-ease: cubic-bezier(.22, 1, .36, 1);
+  position: relative; height: 220vh; color: var(--hero-ink);
+  font-family: "Space Grotesk Variable", var(--font-sans);
+  background:
+    linear-gradient(transparent 90%, var(--nc-canvas)),
+    radial-gradient(45% 30% at 88% 20%, var(--glow-a), transparent 70%),
+    radial-gradient(40% 25% at 8% 45%, var(--glow-b), transparent 70%),
+    var(--hero-bg);
+}
+:root[data-theme="dark"] .pg-hero {
+  --hero-bg: #0e0726; --hero-ink: #f2eeff; --hero-muted: #bdb2dc;
+  --glow-a: rgba(110, 60, 230, .45); --glow-b: rgba(190, 40, 190, .3);
+  --glass: rgba(48, 32, 96, .72); --glass-line: rgba(255, 255, 255, .2);
+  --score: #4bff9a;
+}
+.pg-hero-view { position: sticky; top: 0; display: flex; flex-direction: column; height: 100vh; height: 100svh; min-height: 34rem; padding-top: 5rem; overflow: hidden; }
+.pg-hero-stage { position: relative; flex: 1; display: grid; align-items: center; perspective: 1200px; }
+
+.pg-waves { position: absolute; left: 0; bottom: 0; width: 100%; height: 45%; fill: none; stroke-width: 1.5; }
+.pg-waves path { stroke: rgba(150, 60, 230, .28); animation: pg-wave 9s ease-in-out infinite alternate; }
+.pg-waves path:nth-child(2) { stroke: rgba(230, 70, 200, .24); animation-duration: 12s; animation-direction: alternate-reverse; }
+.pg-waves path:nth-child(3) { stroke: rgba(90, 90, 240, .18); animation-duration: 15s; }
+@keyframes pg-wave { from { transform: translate(-3%, -12px) scaleY(.92); } to { transform: translate(3%, 14px) scaleY(1.1); } }
+
+/* The gap grows from nothing to wider than the card. */
+.pg-split {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: calc(var(--k) * (var(--cw) + 4vw));
+  margin: 0; font-family: inherit; font-size: var(--fs); font-weight: 700; line-height: 1; letter-spacing: -.035em; color: var(--hero-ink);
+}
+.pg-half-left { text-align: right; padding-right: .06em; }
+.pg-half-right { text-align: left; padding-left: .06em; font-family: "Instrument Serif", var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -.02em; }
+.pg-line { display: block; overflow: hidden; padding: 0 .06em .16em; margin-bottom: -.08em; white-space: nowrap; }
+.pg-word { display: inline-block; }
+.pg-word + .pg-word { margin-left: .24em; }
+.pg-letter { display: inline-block; animation: pg-rise .8s var(--hero-ease) calc(.8s + var(--i) * 28ms) both; }
+@keyframes pg-rise { from { transform: translateY(125%); } }
+
+.pg-hero-card {
+  position: absolute; left: 50%; top: 50%; width: var(--cw); height: var(--ch); translate: -50% -50%;
+  transform: rotateY(calc(var(--mx) * 26deg)) rotateX(calc(var(--my) * -18deg)); transition: transform .25s ease-out;
+}
+.pg-face {
+  position: absolute; inset: 0; overflow: hidden; border-radius: 1.1rem; color: #fff; container-type: inline-size;
+  background: linear-gradient(170deg, #4b1a9e 0%, #3a0ca3 35%, #6a16d9 62%, #b417b8 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 30px 60px rgba(56, 14, 130, .35);
+}
+.pg-face::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(120% 35% at 10% 42%, rgba(255, 255, 255, .14), transparent 60%), radial-gradient(70% 45% at 95% 82%, rgba(255, 92, 190, .65), transparent 70%);
+}
+.pg-face > * { position: absolute; }
+.pg-face-name { top: 8%; left: 10%; font-size: 11cqw; font-weight: 600; letter-spacing: -.03em; }
+.pg-face-wave { top: 9%; right: 9%; font-size: 8cqw; opacity: .7; }
+.pg-chip { top: 29%; left: 10%; width: 17%; aspect-ratio: 3/4; border-radius: .35rem; background: repeating-linear-gradient(0deg, #e9e7f2 0 24%, #b9b5cc 24% 27%), #ddd; }
+.pg-face .pg-face-mark { bottom: 6%; left: 9%; width: 16%; height: auto; }
+
+.pg-widgets { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.pg-widgets li {
+  position: absolute; display: flex; align-items: center; gap: .65rem; padding: .7rem .9rem; line-height: 1.2;
+  border: 1px solid var(--glass-line); border-radius: 1.1rem; background: var(--glass);
+  backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 18px 40px rgba(56, 14, 130, .18);
+  transform: translate(calc(var(--mx) * var(--depth)), calc(var(--my) * var(--depth)));
+  transition: transform .3s ease-out, opacity .5s, scale .5s var(--hero-ease), visibility .5s;
+  animation: pg-float 5s ease-in-out infinite alternate;
+  opacity: 0; scale: .5; visibility: hidden;
+}
+.pg-widgets[data-arrived="true"] li { opacity: 1; scale: 1; visibility: visible; }
+.pg-widgets small { display: block; color: var(--hero-muted); font-size: .75rem; }
+.pg-widgets b { font-size: .85rem; }
+.pg-widgets em { font-style: normal; font-weight: 700; color: var(--score); }
+.pg-widgets .pg-w1 { --depth: 30px; right: calc(50% + var(--cw) * .43); bottom: calc(50% + var(--fs) * 1.15); flex-direction: column; align-items: flex-start; gap: .1rem; }
+.pg-w2 { --depth: -24px; left: calc(50% + var(--cw) * .43); bottom: calc(50% + var(--fs) * 1.25); animation-delay: .4s !important; }
+.pg-w3 { --depth: 22px; right: calc(50% + var(--cw) * .43); top: calc(50% + var(--fs) * 1.15); animation-delay: .8s !important; }
+.pg-w4 { --depth: -34px; left: calc(50% + var(--cw) * .43); top: calc(50% + var(--fs) * 1.35); animation-delay: .2s !important; }
+.pg-w1 strong { font-size: 1.7rem; letter-spacing: -.03em; }
+.pg-badge { display: grid; flex: none; place-items: center; width: 1.9rem; height: 1.9rem; padding: .25rem; border-radius: .55rem; background: #17083a; color: #fff; font-style: normal; font-weight: 700; }
+.pg-badge-amber { background: #ffb547; color: #3b2300; }
+.pg-badge-yellow { background: #ffd23f; color: #3b2300; }
+@keyframes pg-float { to { translate: 0 -12px; } }
+
+.pg-hero-foot { position: relative; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; padding: 0 clamp(1rem, 4vw, 3.5rem) 2rem; }
+.pg-hero-foot p { max-width: 24rem; margin: 0; color: var(--hero-muted); }
+.pg-hero-foot div { display: flex; flex-wrap: wrap; gap: .6rem; }
+.pg-cta { display: inline-flex; align-items: center; min-height: 2.9rem; padding: 0 1.4rem; border-radius: 999px; background: var(--hero-ink); color: var(--hero-bg); font-weight: 600; font-size: .95rem; text-decoration: none; transition: translate .3s var(--hero-ease); }
+.pg-cta:hover { translate: 0 -2px; }
+.pg-cta-light { background: var(--glass); color: var(--hero-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hero-ink) 25%, transparent); }
+
+/* Phones have no room beside the card, so the halves part above and below it. */
+@media (max-width: 760px) {
+  .pg-hero { --ch: 30vh; --fs: min(12vw, 6vh); }
+  .pg-split { grid-template-columns: minmax(0, 1fr); column-gap: 0; row-gap: calc((.7 + var(--k) * .36) * var(--ch)); }
+  .pg-half-left, .pg-half-right { padding: 0; text-align: center; }
+  .pg-widgets li { padding: .45rem .6rem; }
+  .pg-widgets .pg-w1 { left: 3%; right: auto; top: calc(50% - var(--ch) * .44); bottom: auto; }
+  .pg-w2 { left: auto; right: 3%; top: calc(50% - var(--ch) * .16); bottom: auto; }
+  .pg-w3 { left: 3%; right: auto; top: calc(50% + var(--ch) * .06); bottom: auto; }
+  .pg-w4 { left: auto; right: 3%; top: calc(50% + var(--ch) * .28); bottom: auto; }
+  .pg-w2 small, .pg-w3 small, .pg-w4 small, .pg-w1 strong + small { display: none; }
+  .pg-hero-foot { padding-bottom: 1.25rem; }
+  .pg-cta { padding: 0 1.05rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-hero { --k: 1 !important; height: auto; }
+  .pg-hero-view { position: relative; }
+  .pg-hero *, .pg-hero *::before { animation: none !important; transition: none !important; }
+  .pg-widgets li { opacity: 1; scale: 1; visibility: visible; }
+}

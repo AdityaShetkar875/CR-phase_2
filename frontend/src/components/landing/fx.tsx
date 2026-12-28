@@ -5,7 +5,7 @@ import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/components/ui/utils";
 
 if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin);
@@ -147,33 +147,6 @@ export function Headline({ text, className, as: Tag = "h2" }: { text: string; cl
 }
 
 export const sectionTitle = "mt-8 text-[clamp(2.1rem,4vw,3.6rem)] text-ink";
-
-/** Types each phrase in turn. The full sentence is given to screen readers by the parent. */
-export function TypedPhrase({ phrases, delay }: { phrases: string[]; delay: number }) {
-  const [text, setText] = useState(phrases[0]);
-  const [moving, setMoving] = useState(false);
-  useEffect(() => {
-    if (prefersReducedMotion()) return;
-    let timer = 0;
-    let current = 0;
-    const type = (length: number) => {
-      setMoving(true);
-      setText(phrases[current].slice(0, length));
-      timer = window.setTimeout(() => (length < phrases[current].length ? type(length + 1) : erase(length)), length < phrases[current].length ? 65 : 2800);
-    };
-    const erase = (length: number) => {
-      setText(phrases[current].slice(0, length));
-      if (length > 0) timer = window.setTimeout(() => erase(length - 1), 28);
-      else {
-        current = (current + 1) % phrases.length;
-        timer = window.setTimeout(() => type(1), 260);
-      }
-    };
-    timer = window.setTimeout(() => erase(phrases[0].length), delay);
-    return () => window.clearTimeout(timer);
-  }, [phrases, delay]);
-  return <>{text || "\u200b"}{moving && <span className="nc-caret" />}</>;
-}
 
 export function GridLines() {
   return (

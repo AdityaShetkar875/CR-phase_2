@@ -7,7 +7,7 @@ import { dashboardSections } from "@/components/layout/navigation";
 
 const columns = [
   { title: "Workspace", links: dashboardSections.filter((item) => item.group === "Analyst desk" || item.href === "/scoring").map(({ label, href }) => [label, href]) },
-  { title: "Evidence", links: dashboardSections.filter((item) => ["/data", "/reduction", "/comparison", "/diagnostics", "/roadmap"].includes(item.href)).map(({ label, href }) => [label, href]) },
+  { title: "Evidence", links: dashboardSections.filter((item) => ["/data", "/reduction", "/comparison", "/diagnostics", "/standards", "/roadmap"].includes(item.href)).map(({ label, href }) => [label, href]) },
 ];
 
 export function Footer() {

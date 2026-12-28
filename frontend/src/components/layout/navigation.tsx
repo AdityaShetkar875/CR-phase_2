@@ -24,6 +24,7 @@ export const dashboardSections: readonly Section[] = [
   { href: "/cases", label: "Case queue", icon: "cases", group: "Analyst desk", hint: "Review flagged cases" },
   { href: "/budget", label: "Review budget", icon: "budget", group: "Analyst desk", hint: "Frauds caught by workload" },
   { href: "/monitoring", label: "Monitoring", icon: "monitoring", group: "Analyst desk", hint: "Alerts, speed and drift" },
+  { href: "/standards", label: "Standards", icon: "standards", group: "Project", hint: "ISO/IEC evidence and gaps" },
   { href: "/roadmap", label: "Roadmap", icon: "roadmap", group: "Project", hint: "Milestones" },
 ];
 

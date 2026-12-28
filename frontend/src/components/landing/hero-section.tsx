@@ -1,101 +1,128 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
-import { Caption, CtaLink, gsap, prefersReducedMotion, TypedPhrase } from "@/components/landing/fx";
-import { HeroCard } from "@/components/landing/hero-card";
-import { paymentName, scoreText, testPayments, type TestPayment } from "@/content/landing-scenarios";
-import { amount, count, percent } from "@/lib/format";
+import Link from "next/link";
+import { useEffect, useRef, type CSSProperties, type PointerEvent } from "react";
+import "@fontsource-variable/space-grotesk/index.css";
+import "@fontsource/instrument-serif/latin-400-italic.css";
+import { NeedlecastMark } from "@/components/brand/mark";
+import { landingEvidence, testSource, testTotals } from "@/content/landing-scenarios";
+import { count, percent } from "@/lib/format";
+import "./hero.css";
 
-export interface HeroMoment {
-  name: string;
-  detail: string;
-  reference: string;
-  first: string;
-  firstDetail: string;
-  mark: string;
-  outcome: string;
-  outcomeDetail: string;
-}
+const { cascade } = testTotals;
+const { band } = landingEvidence;
 
-const { caught, ordinary, certain } = testPayments;
-const moment = (payment: TestPayment, rest: Pick<HeroMoment, "name" | "firstDetail" | "mark" | "outcome" | "outcomeDetail">): HeroMoment => ({
-  detail: `${paymentName(payment)}, amount ${amount.format(payment.amount)}`,
-  reference: `No. ${count.format(payment.number)}`,
-  first: `Fraud score ${scoreText(payment.classical)}`,
-  ...rest,
-});
-
-const moments: HeroMoment[] = [
-  moment(caught, { name: "A fraud, checked twice", firstDetail: "Not sure, so ask again", mark: "QSVM", outcome: `Second opinion ${percent.format(caught.quantum ?? 0)}`, outcomeDetail: "Flagged. It was fraud." }),
-  moment(ordinary, { name: "An ordinary payment", firstDetail: "Clearly low risk", mark: "OK", outcome: "Payment cleared", outcomeDetail: "It was genuine." }),
-  moment(certain, { name: "A clear fraud", firstDetail: "Clearly high risk", mark: "!", outcome: "Sent to an analyst", outcomeDetail: "It was fraud." }),
+/** Two halves of the headline. They meet behind the card and slide apart on scroll. */
+const halves = [
+  ["Give every", "payment"],
+  ["a second", "look"],
 ];
 
-const endings = ["a second opinion.", "a closer look.", "a clear reason."];
+function Letters({ text, offset }: { text: string; offset: number }) {
+  return (
+    <span className="pg-line" aria-hidden="true">
+      {text.split(" ").map((word, position) => (
+        <span key={word} className="pg-word">
+          {[...word].map((letter, index) => (
+            <span key={index} className="pg-letter" style={{ "--i": offset + position * 4 + index } as CSSProperties}>{letter}</span>
+          ))}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 export function HeroSection() {
   const root = useRef<HTMLElement>(null);
-  const [index, setIndex] = useState(0);
-  const current = moments[index];
+  const slot = useRef<HTMLUListElement>(null);
 
-  useLayoutEffect(() => {
-    if (prefersReducedMotion()) return;
-    const context = gsap.context(() => {
-      gsap.from("[data-hero-char]", { yPercent: 90, rotateX: -95, transformOrigin: "50% 100%", duration: 1.2, ease: "expo.out", stagger: 0.02, delay: 0.2 });
-      gsap.from("[data-hero-in]", { y: 28, duration: 1.2, ease: "expo.out", stagger: 0.08, delay: 0.2 });
-      gsap.to("[data-hero-copy]", { y: -70, opacity: 0, ease: "none", scrollTrigger: { trigger: root.current, start: "top top", end: "bottom 20%", scrub: 0.6 } });
-    }, root);
-    return () => context.revert();
+  // --k runs from 0, with the halves joined behind the card, to 1, fully apart.
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const section = root.current;
+      if (!section) return;
+      const rect = section.getBoundingClientRect();
+      const travel = rect.height - window.innerHeight;
+      const split = travel > 0 ? Math.min(1, Math.max(0, (-rect.top / travel) * 1.5)) : 1;
+      section.style.setProperty("--k", split.toFixed(4));
+      if (slot.current) slot.current.dataset.arrived = String(split > 0.9);
+    };
+    const schedule = () => { frame ||= requestAnimationFrame(update); };
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
+  /** The card and score boxes lean towards the cursor. */
+  function tilt(event: PointerEvent<HTMLElement>) {
+    const section = event.currentTarget;
+    section.style.setProperty("--mx", (event.clientX / window.innerWidth - 0.5).toFixed(3));
+    section.style.setProperty("--my", (event.clientY / window.innerHeight - 0.5).toFixed(3));
+  }
+
   return (
-    <section id="top" ref={root} className="relative flex min-h-[max(100svh,680px)] flex-col overflow-hidden">
-      <div className="nc-container flex flex-1 flex-col items-center gap-10 pb-10 pt-32 lg:grid lg:grid-cols-[1.1fr_0.9fr] lg:pb-0 lg:pt-24">
-        <div data-hero-copy className="order-2 w-full max-w-[640px] lg:order-1">
-          <div data-hero-in>
-            <Caption className="mb-7 flex items-center gap-3">
-              <span aria-hidden="true" className="h-px w-8 bg-stone" />
-              Hybrid quantum fraud detection
-            </Caption>
-          </div>
-          <h1 aria-label="Give uncertain transactions a second opinion." className="nc-display m-0 text-[clamp(2.6rem,5.2vw,5rem)] !leading-[1.02] !tracking-[-0.02em] text-ink">
-            <span aria-hidden="true" className="block">
-              {"Give uncertain transactions".split(" ").map((word) => (
-                <span key={word}>
-                  <span className="inline-block whitespace-nowrap [perspective:900px]">
-                    {[...word].map((letter, position) => <span key={position} data-hero-char className="inline-block">{letter}</span>)}
-                  </span>{" "}
-                </span>
-              ))}
-            </span>
-            <span aria-hidden="true" className="block min-h-[1.04em] whitespace-nowrap text-subtle">
-              <TypedPhrase phrases={endings} delay={4200} />
-            </span>
+    <section id="top" ref={root} className="pg-hero" onPointerMove={tilt}>
+      <div className="pg-hero-view">
+        <svg className="pg-waves" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M-100 190C220 60 420 300 760 190S1260 90 1560 210" />
+          <path d="M-100 230C260 300 520 90 860 200S1300 280 1560 130" />
+          <path d="M-100 150C200 240 560 200 820 260S1250 130 1560 260" />
+        </svg>
+
+        <div className="pg-hero-stage">
+          <h1 className="pg-split" aria-label="Give every payment a second look">
+            {halves.map((lines, side) => (
+              <span key={side} aria-hidden="true" className={side ? "pg-half-right" : "pg-half-left"}>
+                {lines.map((line, index) => <Letters key={line} text={line} offset={side * 12 + index * 6} />)}
+              </span>
+            ))}
           </h1>
-          <p data-hero-in className="mb-0 mt-8 max-w-md text-[17px] leading-relaxed text-muted lg:text-lg">
-            A fast model checks every card payment. When it isn&apos;t sure, a quantum model running on a simulator takes a second look, and an analyst makes the final call.
-          </p>
-          <div data-hero-in className="mt-10 flex flex-wrap items-center gap-4">
-            <CtaLink href="/overview">Open dashboard</CtaLink>
-            <CtaLink href="#features" variant="outline">Explore the platform</CtaLink>
+
+          <div className="pg-hero-card" aria-hidden="true">
+            <div className="pg-face">
+              <span className="pg-face-name">Needlecast</span>
+              <span className="pg-face-wave">)))</span>
+              <span className="pg-chip" />
+              <NeedlecastMark className="pg-face-mark" />
+            </div>
           </div>
+
+          <ul ref={slot} className="pg-widgets" aria-label={`Results on ${count.format(testTotals.payments)} held-out payments, ${testSource}`}>
+            <li className="pg-w1">
+              <small>Precision</small>
+              <strong>{percent.format(cascade.precision)}</strong>
+              <small>{cascade.tp} of {cascade.tp + cascade.fp} alerts were fraud</small>
+            </li>
+            <li className="pg-w2">
+              <NeedlecastMark className="pg-badge" />
+              <span><b>Second opinions</b><small>{(band.inside / testTotals.payments * 100).toFixed(2)}% of payments, simulated QSVM</small></span>
+              <em>{count.format(band.inside)}</em>
+            </li>
+            <li className="pg-w3">
+              <i aria-hidden="true" className="pg-badge pg-badge-amber">✓</i>
+              <span><b>{cascade.tp} of {testTotals.frauds} frauds caught</b><small>{percent.format(cascade.recall)} recall</small></span>
+            </li>
+            <li className="pg-w4">
+              <i aria-hidden="true" className="pg-badge pg-badge-yellow">!</i>
+              <span><b>{cascade.fp} false alerts</b><small>In {count.format(cascade.fp + cascade.tn)} genuine payments</small></span>
+            </li>
+          </ul>
         </div>
-        <div className="order-1 flex w-full justify-center pr-[4%] sm:pr-[12%] lg:order-2">
-          <HeroCard moment={current} onNext={() => setIndex((value) => (value + 1) % moments.length)} />
-        </div>
-      </div>
-      <div data-hero-copy className="nc-container flex items-end justify-between gap-6 pb-8">
-        <div className="flex flex-wrap items-end gap-x-6 gap-y-1">
+
+        <div className="pg-hero-foot">
+          <p>Fraud screening that asks twice when it is not sure. A research prototype on the ULB card benchmark.</p>
           <div>
-            <p className="m-0 text-[12px] tabular-nums text-subtle">{index + 1} of {moments.length}, real test payment</p>
-            <p className="nc-display m-0 mt-1.5 text-[1.65rem] text-ink">{current.name}</p>
+            <Link href="/scoring" className="pg-cta">Score a transaction</Link>
+            <Link href="/overview" className="pg-cta pg-cta-light">Open dashboard</Link>
           </div>
-          <p className="m-0 pb-0.5 font-mono text-[12px] text-subtle">{current.detail}</p>
         </div>
-        <p className="m-0 hidden text-[13px] text-subtle lg:block">Drag to turn. Click for the next payment.</p>
-        <a href="#about" aria-label="Scroll to the next section" className="hidden h-12 w-12 items-center justify-center rounded-full border border-stone text-subtle transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-canvas sm:flex">
-          <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg>
-        </a>
       </div>
     </section>
   );

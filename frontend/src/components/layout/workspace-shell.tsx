@@ -18,7 +18,7 @@ function WorkspaceChrome({ children }: { children: ReactNode }) {
   const path = usePathname();
   const scoring = path === "/scoring";
   const desk = dashboardSections.some((item) => item.href === path && item.group === "Analyst desk");
-  const benchmarkPage = !scoring && !desk && path !== "/roadmap";
+  const benchmarkPage = !scoring && !desk && path !== "/roadmap" && path !== "/standards";
   const requestedRun = scoring || desk ? "active" : runId;
   const resolvedRunLabel = requestedRun === "active" ? activeRun?.run_id ?? "active" : requestedRun;
 

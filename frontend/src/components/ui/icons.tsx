@@ -105,6 +105,7 @@ const workspaceGlyphs = {
   cases: "M8 5H5v15h14V5h-3M9 3h6v4H9zM8.5 13l2.3 2.3 4.7-5",
   budget: "M4 7h9M17 7h3M4 17h3M11 17h9M13 4.5v5h4v-5zM7 14.5v5h4v-5z",
   monitoring: "M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18",
+  standards: "M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5",
   roadmap: "M5 21V4h11l-1.5 3.5L16 11H5",
   search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4",
   home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z",
