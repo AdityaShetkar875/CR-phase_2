@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { DotWord } from "@/components/landing/dot-word";
 import { CtaLink } from "@/components/landing/fx";
+import { AccountControl } from "@/components/auth/account";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { cn } from "@/components/ui/utils";
 
@@ -86,6 +87,7 @@ export function MarketingNav() {
             </span>
           </button>
           <div className="ml-auto flex items-center gap-3 sm:ml-0">
+            <AccountControl />
             <ThemeToggle />
             <CtaLink href="/overview" className="max-sm:hidden">Open dashboard</CtaLink>
           </div>

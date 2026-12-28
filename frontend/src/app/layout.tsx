@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import "@fontsource-variable/newsreader/opsz.css";
+import { ClerkSession } from "@/components/auth/clerk";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -34,7 +35,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-screen bg-canvas text-ink antialiased">{children}</body>
+      <body className="min-h-screen bg-canvas text-ink antialiased">
+        <ClerkSession>{children}</ClerkSession>
+      </body>
     </html>
   );
 }

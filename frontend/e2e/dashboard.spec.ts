@@ -1,6 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+// Clerk's bot check keeps requests open, so a page would never count as idle. Tests stay on this site.
+test.beforeEach(async ({ page }) => {
+  await page.route(/\.clerk\.(accounts\.dev|com)/, (route) => route.abort());
+});
+
 test("landing page renders hero, card-swap controls, reduced motion, and navigation to /overview", async ({ page }) => {
   await page.goto("/");
   await expect(
@@ -180,7 +185,7 @@ test("API-down fallback renders gracefully on landing page", async ({ page }) =>
 });
 
 for (const theme of ["dark", "light"] as const) {
-  for (const route of ["/", "/overview", "/data", "/reduction", "/scoring", "/comparison", "/diagnostics", "/standards", "/roadmap"]) {
+  for (const route of ["/", "/overview", "/data", "/reduction", "/scoring", "/comparison", "/diagnostics", "/standards", "/roadmap", "/login"]) {
     test(`axe accessibility check passes on ${route} (${theme} theme)`, async ({ page }) => {
       await page.addInitScript((selectedTheme) => {
         window.localStorage.setItem("needlecast-theme", selectedTheme);

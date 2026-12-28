@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, type CSSProperties, type PointerEvent } from "react";
-import "@fontsource-variable/space-grotesk/index.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 import { NeedlecastMark } from "@/components/brand/mark";
+import { CardFace, HeroWaves } from "@/components/landing/card-face";
 import { landingEvidence, testSource, testTotals } from "@/content/landing-scenarios";
 import { count, percent } from "@/lib/format";
-import "./hero.css";
 
 const { cascade } = testTotals;
 const { band } = landingEvidence;
@@ -70,11 +69,7 @@ export function HeroSection() {
   return (
     <section id="top" ref={root} className="pg-hero" onPointerMove={tilt}>
       <div className="pg-hero-view">
-        <svg className="pg-waves" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M-100 190C220 60 420 300 760 190S1260 90 1560 210" />
-          <path d="M-100 230C260 300 520 90 860 200S1300 280 1560 130" />
-          <path d="M-100 150C200 240 560 200 820 260S1250 130 1560 260" />
-        </svg>
+        <HeroWaves />
 
         <div className="pg-hero-stage">
           <h1 className="pg-split" aria-label="Give every payment a second look">
@@ -86,12 +81,7 @@ export function HeroSection() {
           </h1>
 
           <div className="pg-hero-card" aria-hidden="true">
-            <div className="pg-face">
-              <span className="pg-face-name">Needlecast</span>
-              <span className="pg-face-wave">)))</span>
-              <span className="pg-chip" />
-              <NeedlecastMark className="pg-face-mark" />
-            </div>
+            <CardFace />
           </div>
 
           <ul ref={slot} className="pg-widgets" aria-label={`Results on ${count.format(testTotals.payments)} held-out payments, ${testSource}`}>

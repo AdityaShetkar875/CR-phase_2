@@ -4,8 +4,10 @@ from dataclasses import dataclass
 from typing import Literal
 
 from sqlalchemy import (
+    Boolean,
     Column,
     DateTime,
+    Float,
     ForeignKey,
     Integer,
     MetaData,
@@ -58,6 +60,62 @@ jobs = Table(
     Column("result_url", Text),
     Column("published_run_id", String(64), ForeignKey("published_runs.id")),
     Column("error_code", String(64)),
+)
+
+# Audit tables hold model outputs and analyst actions, never transaction feature values.
+predictions = Table(
+    "prediction_records",
+    metadata,
+    Column("request_id", String(64), primary_key=True),
+    Column("occurred_at", DateTime(timezone=True), nullable=False, index=True),
+    Column("mode", String(8), nullable=False),
+    Column("bundle_id", String(64), nullable=False),
+    Column("policy_id", String(64), nullable=False),
+    Column("classical_score", Float, nullable=False),
+    Column("quantum_score", Float),
+    Column("final_score", Float, nullable=False),
+    Column("threshold", Float),
+    Column("decision", String(8), nullable=False),
+    Column("route", String(24), nullable=False),
+    Column("route_reason", String(200), nullable=False),
+    Column("fallback_reason", String(32)),
+)
+reviews = Table(
+    "case_reviews",
+    metadata,
+    Column("id", Integer, primary_key=True),
+    Column("occurred_at", DateTime(timezone=True), nullable=False, index=True),
+    Column("request_id", String(64), nullable=False, index=True),
+    Column("case_ref", String(60), nullable=False),
+    Column("analyst_id", String(64), nullable=False),
+    Column("analyst_verified", Boolean, nullable=False),
+    Column("action", String(8), nullable=False),
+    Column("comment", Text, nullable=False),
+    Column("ai_decision", String(8), nullable=False),
+    Column("ai_score", Float, nullable=False),
+    Column("ai_route", String(24), nullable=False),
+    Column("bundle_id", String(64), nullable=False),
+    Column("policy_id", String(64), nullable=False),
+    Column("ai_verified", Boolean, nullable=False),
+)
+
+accounts = Table(
+    "accounts",
+    metadata,
+    Column("id", String(40), primary_key=True),
+    Column("email", String(254), nullable=False, unique=True),
+    Column("name", String(120), nullable=False),
+    Column("password_hash", String(200), nullable=False),
+    Column("role", String(16)),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+)
+# Only a hash of each session token is stored.
+account_sessions = Table(
+    "account_sessions",
+    metadata,
+    Column("token_hash", String(64), primary_key=True),
+    Column("account_id", String(40), ForeignKey("accounts.id"), nullable=False, index=True),
+    Column("expires_at", DateTime(timezone=True), nullable=False),
 )
 
 
